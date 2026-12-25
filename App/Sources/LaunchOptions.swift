@@ -9,6 +9,8 @@ struct LaunchOptions {
     /// `--ui-test-filter <text>`: runs only the tests whose name contains the text.
     private(set) var uiTestFilter = ""
 
+    var isTesting: Bool { uiTestOutput != nil }
+
     static let current = LaunchOptions(arguments: CommandLine.arguments)
 
     init(arguments: [String]) {

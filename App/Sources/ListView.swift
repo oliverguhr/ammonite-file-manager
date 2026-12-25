@@ -17,7 +17,7 @@ final class ListView: NSOutlineView, FileView {
             case .kind: L("Kind")
             }
         }
-        var width: CGFloat { switch self { case .name: 320; case .modified: 170; case .size: 90; case .kind: 160 } }
+        var width: CGFloat { switch self { case .name: 240; case .modified: 170; case .size: 90; case .kind: 160 } }
         var sortKey: SortKey { SortKey(rawValue: rawValue)! }
     }
 
@@ -33,6 +33,7 @@ final class ListView: NSOutlineView, FileView {
             if column == .size { tableColumn.headerCell.alignment = .right }
             addTableColumn(tableColumn)
         }
+        headerView?.menu = Self.columnsMenu()
         outlineTableColumn = tableColumns[0]
         style = .fullWidth
         rowHeight = 24
@@ -45,6 +46,21 @@ final class ListView: NSOutlineView, FileView {
         delegate = self
         setAccessibilityLabel(L("Files"))
         setAccessibilityIdentifier("list")
+        // Restores order, width and visibility of the columns.
+        autosaveName = "list"
+        autosaveTableColumns = !LaunchOptions.current.isTesting
+    }
+
+    /// Shows or hides the optional columns; the name is always visible.
+    static func columnsMenu() -> NSMenu {
+        let menu = NSMenu(title: L("Columns"))
+        for column in Column.allCases.dropFirst() {
+            let item = menu.addItem(
+                withTitle: column.title, action: #selector(BrowserWindowController.toggleColumn(_:)), keyEquivalent: ""
+            )
+            item.representedObject = column.rawValue
+        }
+        return menu
     }
 
     @available(*, unavailable)
@@ -81,6 +97,15 @@ final class ListView: NSOutlineView, FileView {
         let row = row(forItem: node)
         guard row >= 0 else { return nil }
         return view(atColumn: column(withIdentifier: .init("name")), row: row, makeIfNecessary: true) as? NameCell
+    }
+
+    /// Lets the name column give way when a scroll bar appears, unless the columns were wider before.
+    override func resize(withOldSuperviewSize oldSize: NSSize) {
+        let fitted = frame.width <= oldSize.width + 1
+        super.resize(withOldSuperviewSize: oldSize)
+        let excess = frame.width - (superview?.bounds.width ?? frame.width)
+        let name = tableColumns.first { $0.identifier.rawValue == Column.name.rawValue }
+        if fitted, excess > 0, let name { name.width = max(name.width - excess, name.minWidth) }
     }
 
     func reloadEntries() {
@@ -144,8 +169,10 @@ extension ListView: NSOutlineViewDataSource, NSOutlineViewDelegate {
     }
 
     func showSortOrder(_ options: ListingOptions) {
+        let descriptor = NSSortDescriptor(key: options.sortKey.rawValue, ascending: options.ascending)
+        guard sortDescriptors != [descriptor] else { return }
         isSyncing = true
-        sortDescriptors = [NSSortDescriptor(key: options.sortKey.rawValue, ascending: options.ascending)]
+        sortDescriptors = [descriptor]
         isSyncing = false
     }
 

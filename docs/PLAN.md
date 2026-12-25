@@ -19,8 +19,8 @@ when the build and the tests pass. `[x]` is done, `[ ]` is open.
 - [x] 2.3 Core: navigation history, path input, completion, path bar layout
 - [x] 2.4 App: list view, navigation, status bar
 - [x] 2.5 App: path bar with segments, edit mode and truncation
-- [ ] 2.6 App: view settings per folder, columns, sorting, hidden files
-- [ ] 2.7 App: automatic refresh
+- [x] 2.6 App: view settings per folder, columns, sorting, hidden files
+- [x] 2.7 App: automatic refresh
 
 ## Milestone 3: Selection and icon view
 

@@ -20,3 +20,28 @@ Manual checklist:
 1. Run `scripts/build.sh && open build/Ammonite.app`. A window on the home folder appears.
 2. Click a folder in the sidebar. The path bar shows its path.
 3. Click a segment of the path. The path bar shows the parent folder.
+
+## Milestone 2: Browsing
+
+- **Smoke test:** passed.
+- **Unit tests:** reading folders and its errors, sorting, filtering, expansion, refresh, FSEvents,
+  history, path input, completion, truncation, settings per folder, the selection table.
+- **Verified by assertion (UI tests):** order of entries, status bar, double-click, ⌘↓, ⌘↑, ⌘[, ⌘],
+  ⇧⌘H, symbolic links, expanding with the arrow keys, sorting by header and menu, memory per folder,
+  hidden files, columns, automatic refresh with kept selection, and for the path bar: edit mode,
+  Escape, invalid path without a dialog, completion, pasted path, segments, truncation.
+- **Verified by visual review:** `List-shows-the-folder` (light and dark), `Folders-expand-in-place`,
+  `Path-bar-edit-mode`, `Path-bar-marks-invalid-paths`, `Long-paths-are-truncated-in-the-middle`,
+  `Empty-and-missing-folders-are-explained`, `Hidden-files-and-columns-can-be-toggled`. The review led
+  to two changes: no striped rows behind messages, and a darker title for the current folder.
+- **Unverified:** behavior on slow network volumes; the menu of a path segment opens on right-click
+  (only its contents are checked); "Open in Terminal".
+
+Manual checklist:
+
+1. Open your home folder, sort by date, go to another folder and back. The order is remembered.
+2. Press ⌘L, type `~/Lib`, press Tab and Return. The Library folder opens.
+3. Press ⌘L, type nonsense and press Return. The path turns red, no dialog appears.
+4. Make the window narrow in a deeply nested folder. Middle segments collapse into "…".
+5. Right-click a path segment and choose "Open in Terminal".
+6. Create a file in the shown folder with `touch` in Terminal. It appears within a second.

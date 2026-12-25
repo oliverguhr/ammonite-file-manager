@@ -9,10 +9,8 @@ enum MainMenu {
 
     static func make() -> NSMenu {
         let menu = NSMenu()
-        for submenu in [appMenu(), fileMenu(), editMenu(), goMenu(), windowMenu()] {
-            let item = NSMenuItem(title: submenu.title, action: nil, keyEquivalent: "")
-            item.submenu = submenu
-            menu.addItem(item)
+        for submenu in [appMenu(), fileMenu(), editMenu(), viewMenu(), goMenu(), windowMenu()] {
+            menu.addSubmenu(submenu)
         }
         return menu
     }
@@ -57,6 +55,29 @@ enum MainMenu {
         return menu
     }
 
+    private static func viewMenu() -> NSMenu {
+        let menu = NSMenu(title: L("View"))
+        menu.addSubmenu(sortMenu())
+        menu.addSubmenu(ListView.columnsMenu())
+        menu.addItem(.separator())
+        menu.add(L("Show Hidden Files"), #selector(BrowserWindowController.toggleHiddenFiles(_:)), ".", [.command, .shift])
+        menu.addItem(.separator())
+        menu.add(L("Show Sidebar"), #selector(NSSplitViewController.toggleSidebar(_:)), "s", [.command, .control])
+        menu.add(L("Enter Full Screen"), #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control])
+        return menu
+    }
+
+    private static func sortMenu() -> NSMenu {
+        let menu = NSMenu(title: L("Sort By"))
+        for column in ListView.Column.allCases {
+            let item = menu.add(column.title, #selector(BrowserWindowController.sortByMenuItem(_:)))
+            item.representedObject = column.rawValue
+        }
+        menu.addItem(.separator())
+        menu.add(L("Folders First"), #selector(BrowserWindowController.toggleFoldersFirst(_:)))
+        return menu
+    }
+
     private static func goMenu() -> NSMenu {
         let menu = NSMenu(title: L("Go"))
         menu.add(L("Back"), #selector(BrowserWindowController.goBack(_:)), "[")
@@ -88,6 +109,13 @@ extension NSMenu {
     ) -> NSMenuItem {
         let item = addItem(withTitle: title, action: action, keyEquivalent: key)
         item.keyEquivalentModifierMask = modifiers
+        return item
+    }
+
+    @discardableResult
+    func addSubmenu(_ submenu: NSMenu) -> NSMenuItem {
+        let item = addItem(withTitle: submenu.title, action: nil, keyEquivalent: "")
+        item.submenu = submenu
         return item
     }
 

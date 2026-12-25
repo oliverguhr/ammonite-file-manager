@@ -31,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// macOS moves shortcuts such as Command-[ to keys that exist on the keyboard. The UI tests need the
     /// original ones.
     func applicationShouldAutomaticallyLocalizeKeyEquivalents(_ application: NSApplication) -> Bool {
-        LaunchOptions.current.uiTestOutput == nil
+        !LaunchOptions.current.isTesting
     }
 
     @discardableResult

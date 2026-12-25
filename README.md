@@ -13,17 +13,34 @@ Version 0.1.0 is in development and not usable yet.
 | Milestone | State |
 |---|---|
 | 1. Scaffold | done |
-| 2. Browsing | open |
+| 2. Browsing | done |
 | 3. Selection and icon view | open |
 | 4. File operations | open |
 | 5. Integration | open |
 | 6. Polish | open |
 
-What works today: a window with a sidebar and a clickable path bar.
+What works today: browsing folders in a list, the editable path bar, sorting, hidden files and
+automatic refresh. Files cannot be changed yet.
 [docs/PLAN.md](docs/PLAN.md) lists every step, [docs/TESTING.md](docs/TESTING.md) what has been
 verified and what has not.
 
 <!-- PLACEHOLDER: screenshots of the list view and the icon view go here -->
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| ⌘N | New window |
+| ⌘[ / ⌘] | Back / forward |
+| ⌘↑ | Enclosing folder |
+| ⌘↓, ⌘O, double-click | Open |
+| ⇧⌘H | Home folder |
+| ⌘L | Edit the path |
+| ⇧⌘. | Show or hide hidden files |
+| → / ← | Expand / collapse the selected folder in the list |
+
+macOS moves ⌘[ and ⌘] to other keys on keyboards that have no bracket keys; the Go menu shows the
+shortcuts that apply.
 
 ## Requirements
 

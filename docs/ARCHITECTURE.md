@@ -14,13 +14,26 @@ scripts/          Build, fixtures, UI tests, smoke test
 
 ## AmmoniteCore
 
-- `PathSegment` splits a path for the path bar and decides which segments to hide in a narrow window.
+- `DirectoryReader` reads a folder into `FileEntry` values and reports precisely why it cannot.
+- `FolderModel` holds the entries of one folder and its expanded subfolders as a tree of `FileNode`s.
+  It reads and sorts off the main thread and publishes the result on it. A newer change always wins
+  over an older one that is still being sorted.
+- `ListingOptions` sorts and filters. `ViewSettingsStore` remembers the settings per folder.
+- `FolderWatcher` wraps FSEvents and reports which folders changed.
+- `SelectionModel` decides what is selected. It is a value type: a selection rectangle, for example,
+  is computed again from the state before the drag on every mouse movement.
+- `NavigationHistory`, `PathInput`, `PathCompleter` and `PathSegment` contain the logic behind the
+  back button and the path bar.
 
 ## App
 
 - `AppDelegate` owns the browser windows. Every tab is a window with its own controller.
 - `BrowserWindowController` connects the parts of one window and handles its menu commands.
+- `FileAreaController` shows the contents of one folder. It handles mouse and keyboard for every view
+  that conforms to `FileView`, so that input is interpreted in one place only. Views translate
+  between points and entries and render the selection.
 - `SidebarViewController` and `PathBar` report navigation requests through closures.
+- `Preferences` contains the settings of the whole app. UI tests use a separate, empty set.
 - `MainMenu` builds the menu bar. Commands travel along the responder chain.
 
 ## UI tests

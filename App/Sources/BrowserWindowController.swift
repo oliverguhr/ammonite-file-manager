@@ -37,6 +37,9 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         area.onOpen = { [weak self] in self?.open($0) }
         area.onSort = { [weak self] in self?.sort(by: $0, ascending: $1) }
         area.onChange = { [weak self] in self?.updateStatus() }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(preferencesChanged), name: Preferences.didChange, object: nil
+        )
         showCurrentFolder()
     }
 
@@ -61,7 +64,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     private func showCurrentFolder(selecting ids: [FileEntry.ID] = []) {
         pathBar.path = path
         window?.title = PathSegment.segments(of: path).last!.name
-        area.show(path, options: ListingOptions(), selecting: ids)
+        area.show(path, options: listingOptions(), selecting: ids)
         focusFileView()
         updateFreeSpace()
     }
@@ -142,11 +145,47 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         }.value
     }
 
+    // MARK: View settings
+
+    var viewSettings: ViewSettings {
+        get { Preferences.viewSettings[path] }
+        set {
+            Preferences.viewSettings[path] = newValue
+            area.setOptions(listingOptions())
+        }
+    }
+
+    private func listingOptions() -> ListingOptions {
+        ListingOptions(
+            sortKey: viewSettings.sortKey, ascending: viewSettings.ascending,
+            foldersFirst: Preferences.foldersFirst, showHidden: Preferences.showHidden
+        )
+    }
+
+    @objc private func preferencesChanged() {
+        area.setOptions(listingOptions())
+    }
+
     private func sort(by key: SortKey, ascending: Bool) {
-        var options = area.folder.options
-        options.sortKey = key
-        options.ascending = ascending
-        area.setOptions(options)
+        var settings = viewSettings
+        settings.sortKey = key
+        settings.ascending = ascending
+        viewSettings = settings
+    }
+
+    /// Choosing the current sort column again reverses the order, as a click on its header does.
+    @objc func sortByMenuItem(_ sender: NSMenuItem) {
+        let key = SortKey(rawValue: sender.representedObject as! String)!
+        sort(by: key, ascending: key == viewSettings.sortKey ? !viewSettings.ascending : true)
+    }
+
+    @objc func toggleFoldersFirst(_ sender: Any?) { Preferences.foldersFirst.toggle() }
+
+    @objc func toggleHiddenFiles(_ sender: Any?) { Preferences.showHidden.toggle() }
+
+    @objc func toggleColumn(_ sender: NSMenuItem) {
+        let column = area.listView.tableColumn(withIdentifier: .init(sender.representedObject as! String))
+        column?.isHidden.toggle()
     }
 
     // MARK: Status bar
@@ -181,7 +220,16 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     // MARK: Menu
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
-        isEnabled(item.action)
+        let name = item.representedObject as? String
+        switch item.action {
+        case #selector(toggleHiddenFiles): item.state = Preferences.showHidden ? .on : .off
+        case #selector(toggleFoldersFirst): item.state = Preferences.foldersFirst ? .on : .off
+        case #selector(sortByMenuItem): item.state = name == viewSettings.sortKey.rawValue ? .on : .off
+        case #selector(toggleColumn):
+            item.state = area.listView.tableColumn(withIdentifier: .init(name!))?.isHidden == false ? .on : .off
+        default: break
+        }
+        return isEnabled(item.action)
     }
 
     func isEnabled(_ action: Selector?) -> Bool {

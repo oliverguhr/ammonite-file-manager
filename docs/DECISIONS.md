@@ -29,3 +29,23 @@ Entries marked **Open question** deviate from the specification or need an answe
   second UI framework would not make it shorter.
 - **Plain `.strings` files** instead of a string catalog, because catalogs are compiled by a tool
   that only ships with Xcode.
+
+## Browsing
+
+- **Names are shown as they are on disk**, without localized folder names and with all extensions,
+  because the path bar shows real paths and both have to match. Only the sidebar uses the localized
+  names of the standard folders, as Finder does.
+- **Tab in the path bar completes folder names only**, first to the longest unambiguous text and then
+  through the candidates, because the bar leads to folders; a path to a file still works and selects
+  the file in its folder.
+- **The arrow keys left and right expand and collapse folders in the list**, as in Finder, because
+  the list has no horizontal order to move in.
+- **Going up selects the folder one came from**, as in Finder.
+- **Size and free space use decimal units**, as in Finder.
+- **The filter applies to the shown folder, not to folders expanded in place**, because the
+  specification calls it a filter for the current folder.
+- **"Folders first" and hidden files apply to the whole app**, view and sort order to one folder,
+  because the specification lists only view and sort order as remembered per folder.
+- **macOS adapts shortcuts such as ⌘[ to the keyboard layout.** This is the system default and the
+  behavior of Finder; on a German keyboard, for example, a bracket cannot be typed with ⌘ alone.
+- **The toolbar cannot be hidden**, so that the filter field always has a place.

@@ -10,4 +10,9 @@ Work towards 0.1.0.
 
 ### Added
 
-- Window with a sidebar and a path bar whose segments can be clicked
+- Window with a sidebar, a status bar and a path bar that is always visible, can be edited with ⌘L,
+  completes with Tab and accepts pasted paths
+- List view with folders that expand in place, sorting that is remembered per folder, optional
+  columns and hidden files
+- Navigation history, automatic refresh when a folder changes on disk
+- Messages for empty, missing and protected folders
