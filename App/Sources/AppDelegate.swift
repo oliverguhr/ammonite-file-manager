@@ -1,6 +1,8 @@
 import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    static var shared: AppDelegate { NSApp.delegate as! AppDelegate }
+
     private var windowControllers: Set<BrowserWindowController> = []
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -25,6 +27,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
+
+    /// macOS moves shortcuts such as Command-[ to keys that exist on the keyboard. The UI tests need the
+    /// original ones.
+    func applicationShouldAutomaticallyLocalizeKeyEquivalents(_ application: NSApplication) -> Bool {
+        LaunchOptions.current.uiTestOutput == nil
+    }
 
     @discardableResult
     func openWindow(at path: String) -> BrowserWindowController {

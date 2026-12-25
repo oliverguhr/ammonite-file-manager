@@ -29,6 +29,12 @@ import Testing
         #expect(byName["Sub"]?.kind != byName["Tool.app"]?.kind)
     }
 
+    @Test func readsThroughSymbolicLinks() throws {
+        folder.file("Sub/a.txt")
+        symlink("Sub", folder.path + "/link")
+        #expect(try DirectoryReader.read(folder.path + "/link").map(\.path) == [folder.path + "/link/a.txt"])
+    }
+
     @Test func reportsWhyAFolderCannotBeRead() {
         let file = folder.file("file")
         let locked = folder.folder("locked")

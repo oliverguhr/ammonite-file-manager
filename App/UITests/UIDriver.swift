@@ -35,6 +35,8 @@ final class UIDriver {
         for window in NSApp.windows where window.isVisible && !(window is NSPanel) { window.close() }
         delegate.openWindow(at: tree)
         try await wait("the window is key") { self.window.isKeyWindow }
+        (NSApp as? TestApplication)?.markKeyWindow()
+        try await waitForFolder(tree)
     }
 
     // MARK: Expectations
@@ -156,22 +158,35 @@ final class UIDriver {
         static let enter = "\r", escape = "\u{1B}", tab = "\t", space = " ", backspace = "\u{7F}", f2 = "\u{F705}"
     }
 
-    private static let keyCodes: [String: UInt16] = [
-        Key.up: 126, Key.down: 125, Key.left: 123, Key.right: 124, Key.enter: 36, Key.escape: 53,
-        Key.tab: 48, Key.space: 49, Key.backspace: 51, Key.f2: 120,
-    ]
+    private static let keyCodes: [String: UInt16] = {
+        var codes: [String: UInt16] = [
+            Key.up: 126, Key.down: 125, Key.left: 123, Key.right: 124, Key.enter: 36, Key.escape: 53,
+            Key.tab: 48, Key.space: 49, Key.backspace: 51, Key.f2: 120,
+        ]
+        // The keys for characters depend on the keyboard layout.
+        for code in UInt16(0)..<51 {
+            guard let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: true),
+                  let character = NSEvent(cgEvent: event)?.charactersIgnoringModifiers else { continue }
+            codes[character] = codes[character] ?? code
+        }
+        return codes
+    }()
 
     func key(_ characters: String, _ modifiers: NSEvent.ModifierFlags = []) async throws {
-        var flags = modifiers
-        if [Key.up, Key.down, Key.left, Key.right].contains(characters) { flags.formUnion([.function, .numericPad]) }
-        for type in [NSEvent.EventType.keyDown, .keyUp] {
-            let event = NSEvent.keyEvent(
-                with: type, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: (NSApp.keyWindow ?? window).windowNumber, context: nil,
-                characters: characters, charactersIgnoringModifiers: characters, isARepeat: false,
-                keyCode: Self.keyCodes[characters] ?? 0
-            )!
-            NSApp.postEvent(event, atStart: false)
+        for isDown in [true, false] {
+            // An event made from a key code looks exactly like one from the keyboard.
+            if let code = Self.keyCodes[characters],
+               let source = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: isDown) {
+                source.flags = CGEventFlags(rawValue: UInt64(modifiers.rawValue)).union(source.flags)
+                NSApp.postEvent(NSEvent(cgEvent: source)!, atStart: false)
+                continue
+            }
+            // Characters that need a modifier on the current keyboard layout.
+            NSApp.postEvent(NSEvent.keyEvent(
+                with: isDown ? .keyDown : .keyUp, location: .zero, modifierFlags: modifiers,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0, context: nil,
+                characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: 0
+            )!, atStart: false)
         }
         try await settle()
     }
@@ -212,15 +227,40 @@ final class UIDriver {
         stepNumber += 1
         let name = "\(test)-\(String(format: "%02d", stepNumber))-\(step).png"
         let url = URL(filePath: output).appending(path: name.replacing(" ", with: "-"))
+        let captured = try? await Self.capture(target)
         let image: NSBitmapImageRep
-        if let captured = try? await Self.capture(target) {
+        if let captured, target.occlusionState.contains(.visible) {
             image = NSBitmapImageRep(cgImage: captured)
         } else {
-            let view = target.contentView!.superview!
-            image = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
-            view.cacheDisplay(in: view.bounds, to: image)
+            image = Self.addSidebar(of: target, to: captured.map(NSBitmapImageRep.init) ?? Self.draw(target.contentView!.superview!))
         }
         try? image.representation(using: .png, properties: [:])?.write(to: url)
+    }
+
+    /// While the screen is locked, windows are captured without their translucent sidebar, and while
+    /// the display sleeps only AppKit can draw them, also without it. This adds the sidebar.
+    private static func addSidebar(of window: NSWindow, to capture: NSBitmapImageRep) -> NSBitmapImageRep {
+        let image = window.contentView!.superview!.bitmapImageRepForCachingDisplay(in: NSRect(origin: .zero, size: window.frame.size))!
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: image)
+        capture.draw(in: NSRect(origin: .zero, size: window.frame.size))
+        guard let sidebar = (window.windowController as? BrowserWindowController)?.sidebar.view as? NSScrollView,
+              let list = sidebar.documentView, sidebar.visibleRect.width > 0 else { return image }
+        let area = sidebar.convert(sidebar.bounds, to: nil)
+        window.effectiveAppearance.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            // The window buttons and the toolbar above the list are part of the capture.
+            NSRect(x: 0, y: 0, width: area.width, height: window.contentLayoutRect.maxY).fill()
+            draw(list).draw(in: list.convert(list.bounds, to: nil))
+        }
+        return image
+    }
+
+    private static func draw(_ view: NSView) -> NSBitmapImageRep {
+        let image = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+        view.cacheDisplay(in: view.bounds, to: image)
+        return image
     }
 
     /// Captures one of the app's own windows, which needs no screen recording permission.

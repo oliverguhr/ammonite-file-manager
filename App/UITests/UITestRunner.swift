@@ -9,7 +9,7 @@ enum UITestRunner {
         let body: (UIDriver) async throws -> Void
     }
 
-    static var tests: [Test] { scaffoldTests }
+    static var tests: [Test] { scaffoldTests + browsingTests }
 
     static func run(tree: String, output: String, filter: String) {
         Task {

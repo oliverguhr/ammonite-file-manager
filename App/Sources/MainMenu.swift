@@ -2,9 +2,14 @@ import AppKit
 
 /// Builds the menu bar. Actions travel along the responder chain.
 enum MainMenu {
+    private enum Key {
+        static let up = String(UnicodeScalar(NSUpArrowFunctionKey)!)
+        static let down = String(UnicodeScalar(NSDownArrowFunctionKey)!)
+    }
+
     static func make() -> NSMenu {
         let menu = NSMenu()
-        for submenu in [appMenu(), fileMenu(), editMenu(), windowMenu()] {
+        for submenu in [appMenu(), fileMenu(), editMenu(), goMenu(), windowMenu()] {
             let item = NSMenuItem(title: submenu.title, action: nil, keyEquivalent: "")
             item.submenu = submenu
             menu.addItem(item)
@@ -33,6 +38,9 @@ enum MainMenu {
         let menu = NSMenu(title: L("File"))
         menu.add(L("New Window"), #selector(AppDelegate.newWindow(_:)), "n")
         menu.addItem(.separator())
+        menu.add(L("Open"), #selector(BrowserWindowController.openSelection(_:)), Key.down)
+        menu.addAlternativeShortcut("o")
+        menu.addItem(.separator())
         menu.add(L("Close"), #selector(NSWindow.performClose(_:)), "w")
         return menu
     }
@@ -46,6 +54,16 @@ enum MainMenu {
         menu.add(L("Copy"), #selector(NSText.copy(_:)), "c")
         menu.add(L("Paste"), #selector(NSText.paste(_:)), "v")
         menu.add(L("Select All"), #selector(NSResponder.selectAll(_:)), "a")
+        return menu
+    }
+
+    private static func goMenu() -> NSMenu {
+        let menu = NSMenu(title: L("Go"))
+        menu.add(L("Back"), #selector(BrowserWindowController.goBack(_:)), "[")
+        menu.add(L("Forward"), #selector(BrowserWindowController.goForward(_:)), "]")
+        menu.add(L("Enclosing Folder"), #selector(BrowserWindowController.goUp(_:)), Key.up)
+        menu.addItem(.separator())
+        menu.add(L("Home"), #selector(BrowserWindowController.goHome(_:)), "h", [.command, .shift])
         return menu
     }
 
@@ -69,5 +87,13 @@ extension NSMenu {
         let item = addItem(withTitle: title, action: action, keyEquivalent: key)
         item.keyEquivalentModifierMask = modifiers
         return item
+    }
+
+    /// Gives the last item a second, invisible keyboard shortcut.
+    func addAlternativeShortcut(_ key: String, _ modifiers: NSEvent.ModifierFlags = .command) {
+        guard let last = items.last else { return }
+        let item = add(last.title, last.action, key, modifiers)
+        item.isHidden = true
+        item.allowsKeyEquivalentWhenHidden = true
     }
 }

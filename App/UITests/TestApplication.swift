@@ -21,6 +21,20 @@ final class TestApplication: NSApplication {
         orderedWindows.first { $0.isVisible && $0.sheetParent == nil && condition($0) }
     }
 
+    /// An inactive app ignores key events, so they are passed on the way an active app does it.
+    override func sendEvent(_ event: NSEvent) {
+        guard event.type == .keyDown, !super.isActive, let keyWindow else { return super.sendEvent(event) }
+        if keyWindow.performKeyEquivalent(with: event) || mainMenu?.performKeyEquivalent(with: event) == true { return }
+        keyWindow.sendEvent(event)
+    }
+
+    /// Draws the window as active, with colored controls and an emphasized selection.
+    func markKeyWindow() {
+        guard !super.isActive else { return }
+        keyWindow?.becomeKey()
+        mainWindow?.becomeMain()
+    }
+
     static func install() {
         _ = TestApplication.shared
         for (original, replacement) in [

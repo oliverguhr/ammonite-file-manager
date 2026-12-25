@@ -33,12 +33,14 @@ public enum DirectoryReader {
         let urls: [URL]
         do {
             urls = try FileManager.default.contentsOfDirectory(
-                at: URL(filePath: path, directoryHint: .isDirectory), includingPropertiesForKeys: Array(keys)
+                // Foundation does not list a folder through a symbolic link to it.
+                at: URL(filePath: path, directoryHint: .isDirectory).resolvingSymlinksInPath(),
+                includingPropertiesForKeys: Array(keys)
             )
         } catch {
             throw .other(error.localizedDescription)
         }
-        // Foundation resolves symbolic links in the path; the entries keep the path that was asked for.
+        // The entries keep the path that was asked for.
         let prefix = path == "/" ? "/" : path + "/"
         return urls.map { entry(at: $0, path: prefix + $0.lastPathComponent) }
     }

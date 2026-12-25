@@ -89,7 +89,6 @@ public final class FolderModel {
         }.value
         for (folder, result) in results {
             if folder == path {
-                isLoading = false
                 error = if case .failure(let error) = result { error } else { nil }
             }
             listings[folder] = try? result.get()
@@ -126,6 +125,7 @@ public final class FolderModel {
             }
         }
         roots = build(path)
+        isLoading = listings[path] == nil && error == nil
         onChange?()
     }
 }
