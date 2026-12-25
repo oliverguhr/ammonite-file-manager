@@ -12,6 +12,7 @@ enum UITestRunner {
 
     static var tests: [Test] {
         scaffoldTests + browsingTests + pathBarTests + viewTests + selectionTests + operationTests
+            + integrationTests
     }
 
     /// Quits when the main thread is blocked, which no test could report itself.

@@ -1,5 +1,6 @@
 import AmmoniteCore
 import AppKit
+import Synchronization
 
 /// The commands that change files.
 extension BrowserWindowController {
@@ -66,6 +67,43 @@ extension BrowserWindowController {
         Task {
             let result = await perform(isMove ? .move(paths, to: path) : .copy(paths, to: path))
             if isMove, !result.changes.isEmpty { FileClipboard.shared.clearAfterMoving() }
+        }
+    }
+
+    // MARK: Drag and drop
+
+    /// Copies or moves dropped files into a folder.
+    func receive(_ info: NSDraggingInfo, in folder: String, isMove: Bool) {
+        let paths = info.paths
+        if paths.isEmpty { return receive(info.promises, in: folder) }
+        Task { await perform(isMove ? .move(paths, to: folder) : .copy(paths, to: folder), selectsResult: folder == path) }
+    }
+
+    /// Other apps write promised files on their own, so they go to a staging folder first. Otherwise
+    /// they could overwrite something.
+    private func receive(_ promises: [NSFilePromiseReceiver], in folder: String) {
+        Task {
+            guard let staging = try? StagingFolder(near: folder) else { return NSSound.beep() }
+            defer { staging.remove() }
+            var paths: [String] = []
+            for promise in promises {
+                paths += await withCheckedContinuation { continuation in
+                    // Called once for every file, on this queue.
+                    let received = Mutex<(paths: [String], count: Int)>(([], 0))
+                    let expected = max(promise.fileTypes.count, 1)
+                    promise.receivePromisedFiles(
+                        atDestination: URL(filePath: staging.path, directoryHint: .isDirectory), operationQueue: OperationQueue()
+                    ) { url, error in
+                        let paths = received.withLock { state in
+                            state.count += 1
+                            if error == nil { state.paths.append(url.path) }
+                            return state.count == expected ? state.paths : nil
+                        }
+                        if let paths { continuation.resume(returning: paths) }
+                    }
+                }
+            }
+            if !paths.isEmpty { await perform(.copy(paths, to: folder), selectsResult: folder == path) }
         }
     }
 

@@ -445,10 +445,10 @@ private struct Protection {
 }
 
 /// A temporary folder on the same volume as a destination.
-private struct StagingFolder {
-    let path: String
+public struct StagingFolder: Sendable {
+    public let path: String
 
-    init(near folder: String) throws {
+    public init(near folder: String) throws {
         if let url = try? FileManager.default.url(
             for: .itemReplacementDirectory, in: .userDomainMask,
             appropriateFor: URL(filePath: folder, directoryHint: .isDirectory), create: true
@@ -462,7 +462,7 @@ private struct StagingFolder {
     }
 
     /// The only place in the app that deletes anything: files that it created itself.
-    func remove() {
+    public func remove() {
         let files = FileManager.default
         if (try? files.removeItem(atPath: path)) != nil { return }
         // Copies of read-only folders and locked files have to be unlocked first.

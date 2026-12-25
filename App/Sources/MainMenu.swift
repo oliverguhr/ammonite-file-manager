@@ -40,6 +40,7 @@ enum MainMenu {
         menu.addItem(.separator())
         menu.add(L("Open"), #selector(BrowserWindowController.openSelection(_:)), Key.down)
         menu.addAlternativeShortcut("o")
+        menu.add(L("Quick Look"), #selector(BrowserWindowController.toggleQuickLook(_:)), "y")
         menu.addItem(.separator())
         menu.add(L("Rename"), #selector(BrowserWindowController.renameSelection(_:)))
         menu.add(L("Duplicate"), #selector(BrowserWindowController.duplicateSelection(_:)), "d")

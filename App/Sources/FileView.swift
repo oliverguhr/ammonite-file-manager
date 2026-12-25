@@ -11,6 +11,7 @@ protocol FileView: NSView {
     func entries(in rect: NSRect) -> [FileEntry.ID]
     /// The icon and the name of an entry, if it is on screen.
     func cell(for id: FileEntry.ID) -> FileCell?
+    func frame(of id: FileEntry.ID) -> NSRect?
     func reloadEntries()
     func renderSelection()
     func scrollToEntry(_ id: FileEntry.ID)

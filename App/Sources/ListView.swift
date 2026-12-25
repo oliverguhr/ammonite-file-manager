@@ -49,6 +49,7 @@ final class ListView: NSOutlineView, FileView {
         // Restores order, width and visibility of the columns.
         autosaveName = "list"
         autosaveTableColumns = !LaunchOptions.current.isTesting
+        registerForDraggedTypes(droppableTypes)
     }
 
     /// Shows or hides the optional columns; the name is always visible.
@@ -74,6 +75,26 @@ final class ListView: NSOutlineView, FileView {
         if !area.keyDown(with: event) { super.keyDown(with: event) }
     }
 
+    // MARK: Dropping files
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { draggingUpdated(sender) }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        area.drops.update(sender, in: self, area: area)
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) { area.drops.end() }
+
+    override func draggingEnded(_ sender: NSDraggingInfo) { area.drops.end() }
+
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool { true }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        area.drops.perform(sender, in: self, area: area)
+    }
+
+    override func concludeDragOperation(_ sender: NSDraggingInfo?) {}
+
     // MARK: FileView
 
     private func node(atRow row: Int) -> FileNode? { row < 0 ? nil : item(atRow: row) as? FileNode }
@@ -96,7 +117,7 @@ final class ListView: NSOutlineView, FileView {
         guard let node = area.folder.node(id) else { return nil }
         let row = row(forItem: node)
         guard row >= 0 else { return nil }
-        return view(atColumn: column(withIdentifier: .init("name")), row: row, makeIfNecessary: true) as? NameCell
+        return view(atColumn: column(withIdentifier: .init("name")), row: row, makeIfNecessary: false) as? NameCell
     }
 
     /// Lets the name column give way when a scroll bar appears, unless the columns were wider before.
@@ -124,6 +145,8 @@ final class ListView: NSOutlineView, FileView {
         selectRowIndexes(rows, byExtendingSelection: false)
         isSyncing = false
     }
+
+    func frame(of id: FileEntry.ID) -> NSRect? { area.selection.position(of: id).map(rect(ofRow:)) }
 
     func scrollToEntry(_ id: FileEntry.ID) {
         if let position = area.selection.position(of: id) { scrollRowToVisible(position) }

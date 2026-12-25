@@ -19,6 +19,8 @@ final class FileAreaController: NSViewController {
     private(set) var mode = ViewMode.list
     var fileView: FileView { mode == .list ? listView : iconView }
 
+    let drops = DropController()
+
     private let listScrollView = NSScrollView()
     private let iconScrollView = NSScrollView()
     private let message = MessageView()
@@ -235,7 +237,9 @@ final class FileAreaController: NSViewController {
             }
             let point = view.convert(next.locationInWindow, from: nil)
             guard hypot(point.x - start.x, point.y - start.y) > 4 else { continue }
-            if !view.isOnContent(start, of: id) {
+            if view.isOnContent(start, of: id) {
+                beginDrag(with: event, in: view)
+            } else {
                 trackRectangle(from: start, adding: toggling, to: previous, in: view)
             }
             return
@@ -297,6 +301,8 @@ final class FileAreaController: NSViewController {
             if Preferences.returnRenames { renameSelection() } else { open() }
         case .f2: renameSelection()
         case NSEvent.SpecialKey(rawValue: 0x1B): handle(.clear)
+        case NSEvent.SpecialKey(rawValue: 0x20) where !typed.isActive(at: ProcessInfo.processInfo.systemUptime):
+            view.tryToPerform(#selector(BrowserWindowController.toggleQuickLook), with: nil)
         default: return typeAhead(event)
         }
         return true

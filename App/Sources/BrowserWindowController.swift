@@ -42,7 +42,12 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         pathBar.onOpenInTerminal = { Self.openInTerminal([$0]) }
         area.onOpen = { [weak self] in self?.open($0) }
         area.onSort = { [weak self] in self?.sort(by: $0, ascending: $1) }
-        area.onChange = { [weak self] in self?.updateStatus() }
+        area.onChange = { [weak self] in
+            self?.updateStatus()
+            self?.updateQuickLook()
+        }
+        area.drops.onSpringOpen = { [weak self] in self?.navigate(to: $0) }
+        area.drops.onDrop = { [weak self] in self?.receive($0, in: $1, isMove: $2) }
         area.onRename = { [weak self] in self?.rename($0, to: $1) }
         statusBar.slider.target = self
         statusBar.slider.action = #selector(iconSizeChanged)
@@ -303,7 +308,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         case #selector(enlargeIcons), #selector(shrinkIcons): return viewSettings.mode == .icons
         case #selector(toggleColumn): return viewSettings.mode == .list
         case #selector(goUp): return path != "/" && !isEditingText
-        case #selector(openSelection): return !area.selection.selected.isEmpty && !isEditingText
+        case #selector(openSelection), #selector(toggleQuickLook): return !area.selection.selected.isEmpty && !isEditingText
         default: return true
         }
     }

@@ -24,9 +24,11 @@ add_tree() {
 
 scripts/fixtures.sh create > "$logs/tree" &
 fixture=$!
-scripts/build.sh debug
+status=0
+scripts/build.sh debug || status=$?
 wait "$fixture"
 add_tree "$(cat "$logs/tree")"
+[[ $status -eq 0 ]] || exit "$status"
 parts=4
 [[ $# -eq 0 ]] || parts=1
 for ((index = 1; index < parts; index++)); do add_tree "$(scripts/fixtures.sh copy "${trees[0]}")"; done

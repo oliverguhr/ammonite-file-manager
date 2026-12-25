@@ -40,7 +40,7 @@ when the build and the tests pass. `[x]` is done, `[ ]` is open.
 
 ## Milestone 5: Integration
 
-- [ ] 5.1 Quick Look
+- [x] 5.1 Quick Look
 - [ ] 5.2 Drag and drop with spring-loaded folders
 - [ ] 5.3 Context menu, Open With, Share
 - [ ] 5.4 Tabs, favorites, volumes

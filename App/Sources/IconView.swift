@@ -23,6 +23,7 @@ final class IconView: NSCollectionView, FileView {
         selectionObserver.onChange = { [weak self] in self?.selectionChangedByAccessibility() }
         setAccessibilityLabel(L("Files"))
         setAccessibilityIdentifier("icons")
+        registerForDraggedTypes(droppableTypes)
         grid.onColumnsChange = { [weak self] in self?.area.columnsChanged() }
         for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
             NotificationCenter.default.addObserver(self, selector: #selector(updateEmphasis), name: name, object: nil)
@@ -68,6 +69,26 @@ final class IconView: NSCollectionView, FileView {
         for case let item as IconItem in visibleItems() { item.updateSelection() }
     }
 
+    // MARK: Dropping files
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { draggingUpdated(sender) }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        area.drops.update(sender, in: self, area: area)
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) { area.drops.end() }
+
+    override func draggingEnded(_ sender: NSDraggingInfo) { area.drops.end() }
+
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool { true }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        area.drops.perform(sender, in: self, area: area)
+    }
+
+    override func concludeDragOperation(_ sender: NSDraggingInfo?) {}
+
     // MARK: FileView
 
     func entry(at point: NSPoint) -> FileEntry.ID? {
@@ -98,9 +119,10 @@ final class IconView: NSCollectionView, FileView {
         isSyncing = false
     }
 
+    func frame(of id: FileEntry.ID) -> NSRect? { area.selection.position(of: id).map(grid.frame) }
+
     func scrollToEntry(_ id: FileEntry.ID) {
-        guard let position = area.selection.position(of: id) else { return }
-        scrollToVisible(grid.frame(of: position).insetBy(dx: 0, dy: -4))
+        if let frame = frame(of: id) { scrollToVisible(frame.insetBy(dx: 0, dy: -4)) }
     }
 }
 
