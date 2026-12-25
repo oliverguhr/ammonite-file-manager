@@ -1,0 +1,19 @@
+# Build output
+/build/
+.build/
+DerivedData/
+*.xcodeproj
+*.xcresult
+
+# Swift Package Manager
+.swiftpm/
+Package.resolved
+
+# Xcode user data
+xcuserdata/
+
+# macOS
+.DS_Store
+
+# Local agent settings
+.claude/
