@@ -1,0 +1,5 @@
+"NSDesktopFolderUsageDescription" = "Ammonite zeigt die Dateien auf deinem Schreibtisch.";
+"NSDocumentsFolderUsageDescription" = "Ammonite zeigt die Dateien in deinem Dokumentenordner.";
+"NSDownloadsFolderUsageDescription" = "Ammonite zeigt die Dateien in deinem Downloads-Ordner.";
+"NSRemovableVolumesUsageDescription" = "Ammonite zeigt die Dateien auf angeschlossenen Volumes.";
+"NSNetworkVolumesUsageDescription" = "Ammonite zeigt die Dateien auf Netzwerkvolumes.";

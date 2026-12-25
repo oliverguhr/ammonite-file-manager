@@ -22,11 +22,21 @@
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>27.0</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Ammonite shows the files on your desktop.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Ammonite shows the files in your Documents folder.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Ammonite shows the files in your Downloads folder.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string>MIT License</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>Ammonite shows the files on network volumes.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>Ammonite shows the files on connected volumes.</string>
 </dict>
 </plist>
