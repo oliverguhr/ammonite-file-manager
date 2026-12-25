@@ -1,5 +1,6 @@
 #if DEBUG
 import AppKit
+import Synchronization
 
 /// Runs all UI tests one after the other inside the app, prints the results and quits with exit
 /// code 0 when all of them pass.
@@ -9,15 +10,32 @@ enum UITestRunner {
         let body: (UIDriver) async throws -> Void
     }
 
-    static var tests: [Test] { scaffoldTests + browsingTests + pathBarTests }
+    static var tests: [Test] { scaffoldTests + browsingTests + pathBarTests + viewTests + selectionTests }
+
+    /// Quits when the main thread is blocked, which no test could report itself.
+    private static let watchdog = Mutex<(test: String, deadline: ContinuousClock.Instant)?>(nil)
+
+    private static func startWatchdog() {
+        Thread.detachNewThread {
+            while true {
+                Thread.sleep(forTimeInterval: 0.5)
+                guard let (test, deadline) = watchdog.withLock({ $0 }), ContinuousClock.now > deadline else { continue }
+                print("✘ \(test) FAILED: the app does not respond")
+                fflush(stdout)
+                exit(1)
+            }
+        }
+    }
 
     static func run(tree: String, output: String, filter: String) {
+        startWatchdog()
         Task {
             var failed = 0
             let selected = tests.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }
             let clock = ContinuousClock()
             for test in selected {
                 let driver = UIDriver(test: test.name, tree: tree, output: output)
+                watchdog.withLock { $0 = (test.name, .now + .seconds(40)) }
                 var result = "passed"
                 let duration = await clock.measure {
                     do {
@@ -30,6 +48,7 @@ enum UITestRunner {
                     }
                 }
                 print("\(result == "passed" ? "✔" : "✘") \(test.name) \(result) (\(duration.formatted(.units(allowed: [.seconds], fractionalPart: .show(length: 1)))))")
+                fflush(stdout)
             }
             print("\(selected.count) UI tests, \(failed) failed")
             fflush(stdout)

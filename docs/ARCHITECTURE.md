@@ -22,6 +22,7 @@ scripts/          Build, fixtures, UI tests, smoke test
 - `FolderWatcher` wraps FSEvents and reports which folders changed.
 - `SelectionModel` decides what is selected. It is a value type: a selection rectangle, for example,
   is computed again from the state before the drag on every mouse movement.
+- `TypeAhead` collects typed characters and finds the entry they lead to.
 - `NavigationHistory`, `PathInput`, `PathCompleter` and `PathSegment` contain the logic behind the
   back button and the path bar.
 
@@ -32,6 +33,9 @@ scripts/          Build, fixtures, UI tests, smoke test
 - `FileAreaController` shows the contents of one folder. It handles mouse and keyboard for every view
   that conforms to `FileView`, so that input is interpreted in one place only. Views translate
   between points and entries and render the selection.
+- `ListView` is an `NSOutlineView`, `IconView` an `NSCollectionView` with a layout that computes every
+  position, so that it does not slow down with the number of entries.
+- `IconProvider` and `ThumbnailProvider` load images off the main thread and cache them.
 - `SidebarViewController` and `PathBar` report navigation requests through closures.
 - `Preferences` contains the settings of the whole app. UI tests use a separate, empty set.
 - `MainMenu` builds the menu bar. Commands travel along the responder chain.

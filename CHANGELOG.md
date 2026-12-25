@@ -14,5 +14,8 @@ Work towards 0.1.0.
   completes with Tab and accepts pasted paths
 - List view with folders that expand in place, sorting that is remembered per folder, optional
   columns and hidden files
+- Icon view with thumbnails and adjustable icon size
+- Selection with mouse, keyboard and rectangle that behaves identically in both views
+- Type-ahead and a filter for the current folder
 - Navigation history, automatic refresh when a folder changes on disk
 - Messages for empty, missing and protected folders

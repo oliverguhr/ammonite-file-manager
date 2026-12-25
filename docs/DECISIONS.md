@@ -49,3 +49,21 @@ Entries marked **Open question** deviate from the specification or need an answe
 - **macOS adapts shortcuts such as ⌘[ to the keyboard layout.** This is the system default and the
   behavior of Finder; on a German keyboard, for example, a bracket cannot be typed with ⌘ alone.
 - **The toolbar cannot be hidden**, so that the filter field always has a place.
+
+## Selection and views
+
+- **In the icon view, ↑ and ↓ move by one row** and ← and → by one entry, because a grid is read row by
+  row; ⇧ extends the range in reading order in both cases, so that a range is always contiguous.
+- **⇧ with an arrow key replaces the selection with the range from the anchor**, exactly like a
+  ⇧-click, because the specification defines both through the same range.
+- **⇧⌘-click without an anchor behaves like a ⌘-click**, because it must not drop a selection.
+- **After drawing a rectangle the anchor is the first and the moving end the last touched entry**, so
+  that ⇧ continues naturally.
+- **A click on one of several selected entries takes effect when the button is released**, so that all
+  of them can be dragged; this is what Finder does.
+- **In the list, a drag that starts on icon or name moves the entry, any other drag draws a
+  rectangle**, as in Finder.
+- **Folders expanded in the list are not shown in the icon view**, because a grid has no hierarchy.
+- **Type-ahead only matches the beginning of names** and starts over after one second.
+- **The delegate of the collection view is a separate object**, because `NSCollectionView` forwards
+  `willDisplayItem` to its delegate and loops forever when it is its own delegate.

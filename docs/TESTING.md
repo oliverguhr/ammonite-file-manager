@@ -45,3 +45,26 @@ Manual checklist:
 4. Make the window narrow in a deeply nested folder. Middle segments collapse into "…".
 5. Right-click a path segment and choose "Open in Terminal".
 6. Create a file in the shown folder with `touch` in Terminal. It appears within a second.
+
+## Milestone 3: Selection and icon view
+
+- **Smoke test:** passed.
+- **Unit tests:** every row of the selection table with the same 31 cases for a list and for a grid,
+  movement by rows, changes of the order, type-ahead.
+- **Verified by assertion (UI tests):** `Selection table in list view` and `Selection table in icon
+  view` run the same 18 cases with real mouse and keyboard events. They check the model and,
+  independently, what the view renders. Also movement by rows, the rectangle, switching views, icon
+  size, memory per folder, type-ahead and the filter.
+- **Verified by visual review:** `Icon-view-shows-thumbnails` (light, dark, larger icons),
+  `Selection-table-in-list-view`, `Selection-table-in-icon-view`, `Rectangle-is-drawn-while-dragging`,
+  `Filter-narrows-the-folder`. The review led to one change: thumbnails of text files were white on
+  white and now have a page frame.
+- **Unverified:** scrolling while a rectangle is dragged beyond the edge of the view.
+
+Manual checklist:
+
+1. Switch to icons with ⌘2 and change the size with the slider in the status bar.
+2. Click an entry, ⇧-click another one and press ⇧→ and ⇧←. The range grows and shrinks.
+3. Repeat step 2 in the list with ⇧↓ and ⇧↑. The result is the same.
+4. Drag a rectangle beyond the lower edge of the window in a long folder. The view scrolls along.
+5. Type the beginning of a file name. The entry is selected.

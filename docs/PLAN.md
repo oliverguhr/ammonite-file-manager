@@ -28,7 +28,7 @@ when the build and the tests pass. `[x]` is done, `[ ]` is open.
 - [x] 3.2 App: mouse and keyboard input of the list view through `SelectionModel`
 - [x] 3.3 App: icon view with thumbnails on the same input code
 - [x] 3.4 Type-ahead and filter
-- [ ] 3.5 UI tests for every row of the selection table in both views
+- [x] 3.5 UI tests for every row of the selection table in both views
 
 ## Milestone 4: File operations
 

@@ -14,13 +14,13 @@ Version 0.1.0 is in development and not usable yet.
 |---|---|
 | 1. Scaffold | done |
 | 2. Browsing | done |
-| 3. Selection and icon view | open |
+| 3. Selection and icon view | done |
 | 4. File operations | open |
 | 5. Integration | open |
 | 6. Polish | open |
 
-What works today: browsing folders in a list, the editable path bar, sorting, hidden files and
-automatic refresh. Files cannot be changed yet.
+What works today: browsing folders as a list or as icons, the editable path bar, identical selection
+in both views, sorting, filtering, hidden files and automatic refresh. Files cannot be changed yet.
 [docs/PLAN.md](docs/PLAN.md) lists every step, [docs/TESTING.md](docs/TESTING.md) what has been
 verified and what has not.
 
@@ -36,7 +36,13 @@ verified and what has not.
 | ⌘↓, ⌘O, double-click | Open |
 | ⇧⌘H | Home folder |
 | ⌘L | Edit the path |
+| ⌘1 / ⌘2 | List view / icon view |
+| ⌘+ / ⌘- | Larger / smaller icons |
+| ⌘F | Filter the current folder; Escape removes the filter |
 | ⇧⌘. | Show or hide hidden files |
+| Arrow keys, with ⇧ to extend | Move the selection |
+| ⌘A / Escape | Select everything / nothing |
+| Letters and digits | Jump to the first matching entry |
 | → / ← | Expand / collapse the selected folder in the list |
 
 macOS moves ⌘[ and ⌘] to other keys on keyboards that have no bracket keys; the Go menu shows the

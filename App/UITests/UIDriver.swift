@@ -246,19 +246,25 @@ final class UIDriver {
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: image)
         capture.draw(in: NSRect(origin: .zero, size: window.frame.size))
         guard let sidebar = (window.windowController as? BrowserWindowController)?.sidebar.view as? NSScrollView,
-              let list = sidebar.documentView, sidebar.visibleRect.width > 0 else { return image }
+              let list = sidebar.documentView as? NSOutlineView, sidebar.visibleRect.width > 0 else { return image }
         let area = sidebar.convert(sidebar.bounds, to: nil)
         window.effectiveAppearance.performAsCurrentDrawingAppearance {
             NSColor.windowBackgroundColor.setFill()
             // The window buttons and the toolbar above the list are part of the capture.
             NSRect(x: 0, y: 0, width: area.width, height: window.contentLayoutRect.maxY).fill()
-            draw(list).draw(in: list.convert(list.bounds, to: nil))
+            list.enumerateAvailableRowViews { row, _ in draw(row).draw(in: row.convert(row.bounds, to: nil)) }
         }
         return image
     }
 
     private static func draw(_ view: NSView) -> NSBitmapImageRep {
-        let image = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+        // With an alpha channel, so that translucent views do not get a white background.
+        let image = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width * 2), pixelsHigh: Int(view.bounds.height * 2),
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+            bytesPerRow: 0, bitsPerPixel: 0
+        )!
+        image.size = view.bounds.size
         view.cacheDisplay(in: view.bounds, to: image)
         return image
     }
