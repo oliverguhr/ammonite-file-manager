@@ -2,7 +2,8 @@
 # Creates or removes the deterministic test tree that all interface tests work in.
 #
 #   scripts/fixtures.sh create          prints the path of a fresh tree
-#   scripts/fixtures.sh remove <tree>   removes it again
+#   scripts/fixtures.sh copy <tree>     prints the path of a second tree with the same contents
+#   scripts/fixtures.sh remove <tree>   removes a tree again
 #
 # The tree lives on its own temporary disk image, so that everything the tests move to the Trash
 # ends up in the Trash of that image and never in the Trash of the user.
@@ -50,6 +51,18 @@ create() {
     echo "$tree"
 }
 
+# Much faster than creating another one. The original must not be in use.
+copy() {
+    local source base
+    source=$(dirname "$(dirname "$1")")
+    base=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/ammonite-fixture.XXXXXX")" && pwd -P)
+    mkdir "$base/volume"
+    sync
+    cp -c "$source/image.sparseimage" "$base/"
+    hdiutil attach -quiet -nobrowse -mountpoint "$base/volume" "$base/image.sparseimage"
+    echo "$base/volume/tree"
+}
+
 remove() {
     local volume base
     volume=$(dirname "$1")
@@ -62,6 +75,7 @@ remove() {
 
 case "${1:-}" in
     create) create ;;
+    copy) copy "$2" ;;
     remove) remove "$2" ;;
-    *) sed -n '2,8p' "$0"; exit 1 ;;
+    *) sed -n '2,9p' "$0"; exit 1 ;;
 esac

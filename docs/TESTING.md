@@ -68,3 +68,34 @@ Manual checklist:
 3. Repeat step 2 in the list with ⇧↓ and ⇧↑. The result is the same.
 4. Drag a rectangle beyond the lower edge of the window in a long folder. The view scrolls along.
 5. Type the beginning of a file name. The entry is selected.
+
+## Milestone 4: File operations
+
+- **Smoke test:** passed.
+- **Unit tests:** every operation, all conflict decisions, names of copies, protected items, errors per
+  item, undo and redo of every operation. `VolumeTests` uses a temporary HFS+ volume for moving between
+  volumes, a full disk, cancelling halfway and the real Trash of that volume.
+- **Verified by assertion (UI tests):** renaming in both views with Return, F2, Escape, undo and redo;
+  ⌘⌫ in the name field edits the text; copy, cut, paste and move; the conflict dialog with every choice
+  and "apply to all"; Trash and undo; new folder, duplicate, alias and compress; progress and cancel of
+  a copy with 50,000 files; the error report.
+- **Verified by visual review:** `Rename-in-both-views`, `Copy,-cut-and-paste`,
+  `Conflicts-are-resolved-in-a-dialog`, `Progress-and-cancel`, `Errors-are-reported-and-the-rest-continues`,
+  `New-folder,-duplicate,-alias-and-compress`. The review led to one change: aliases were listed with the
+  kind of their target.
+- **Incident:** while the tests for the conflict dialog were written, a broken `scripts/fixtures.sh`
+  returned no tree, and the test worked in the parent folder of the repository instead. It created a
+  folder named `conflict` there, which was removed again, and moved a few of its own small files named
+  `b.txt` and `c.txt` to the Trash of the user. No other files were touched. Since then the script and
+  the app refuse to run the tests outside of a fixture.
+- **Unverified:** the exchange with Finder through the clipboard, the warning when quitting during an
+  operation, network volumes and volumes without a Trash.
+
+Manual checklist:
+
+1. Copy a file in Finder and paste it in Ammonite with ⌘V, then the other way around.
+2. Cut a file with ⌘X. It is shown dimmed. Paste it in another folder with ⌘V, then press ⌘Z.
+3. Copy a large folder to another volume. A window shows progress and remaining time. Cancel it and
+   check that the destination contains nothing new.
+4. Paste a file into a folder that has one with the same name and try Replace, then ⌘Z.
+5. Start a large copy and press ⌘Q. The app asks before it quits.

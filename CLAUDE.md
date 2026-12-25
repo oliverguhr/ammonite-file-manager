@@ -6,7 +6,8 @@ code is organized. Status: [docs/PLAN.md](docs/PLAN.md).
 ## Commands
 
 ```sh
-scripts/build.sh [debug|release]          # builds build/Ammonite.app, release by default
+scripts/build.sh                          # release build in build/Ammonite.app
+scripts/build.sh debug                    # debug build in build/debug/Ammonite.app
 open build/Ammonite.app                   # run
 swift test --package-path AmmoniteCore    # unit tests
 scripts/ui-test.sh [name filter]          # UI tests, screenshots in build/screenshots/

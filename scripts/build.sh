@@ -1,5 +1,6 @@
 #!/bin/bash
-# Builds build/Ammonite.app. Usage: scripts/build.sh [debug|release]
+# Builds build/Ammonite.app, or build/debug/Ammonite.app for the UI tests.
+# Usage: scripts/build.sh [debug|release]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -8,6 +9,7 @@ swift build --configuration "$configuration"
 binary="$(swift build --configuration "$configuration" --show-bin-path)/Ammonite"
 
 app=build/Ammonite.app
+[[ "$configuration" == release ]] || app="build/$configuration/Ammonite.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS"
 cp "$binary" "$app/Contents/MacOS/Ammonite"

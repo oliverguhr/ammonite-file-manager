@@ -8,6 +8,7 @@ import AppKit
 /// case, so that the tests give the same result on an unattended machine.
 final class TestApplication: NSApplication {
     override var isActive: Bool { true }
+    var isReallyActive: Bool { super.isActive }
 
     override var keyWindow: NSWindow? {
         super.keyWindow ?? modalWindow ?? front { $0.canBecomeKey }.map { $0.attachedSheet ?? $0 }

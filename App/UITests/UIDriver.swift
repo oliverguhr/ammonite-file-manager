@@ -32,12 +32,34 @@ final class UIDriver {
     /// Closes all windows and opens a single one on the fixture tree.
     func reset() async throws {
         NSApp.appearance = NSAppearance(named: .aqua)
+        await OperationCenter.shared.cancelAll()
         for window in NSApp.windows where window.isVisible && !(window is NSPanel) { window.close() }
         delegate.openWindow(at: tree)
         try await wait("the window is key") { self.window.isKeyWindow }
         (NSApp as? TestApplication)?.markKeyWindow()
         try await waitForFolder(tree)
     }
+
+    /// Creates a folder with the given files next to the shared tree and shows it.
+    @discardableResult
+    func openFolder(_ name: String, files: [String: String] = [:], listed: Int? = nil) async throws -> String {
+        let folder = volume + "/" + name
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        for (file, content) in files { try write(content, toFile: folder + "/" + file) }
+        browser.navigate(to: folder)
+        try await waitForFolder(folder)
+        try await wait("the files are listed") { self.names.count == listed ?? files.count }
+        return folder
+    }
+
+    /// The temporary disk image that contains the fixture tree.
+    var volume: String { (tree as NSString).deletingLastPathComponent }
+
+    func write(_ content: String, toFile path: String) throws {
+        try Data(content.utf8).write(to: URL(filePath: path))
+    }
+
+    func content(_ path: String) -> String? { try? String(contentsOfFile: path, encoding: .utf8) }
 
     // MARK: Expectations
 
@@ -77,6 +99,13 @@ final class UIDriver {
         return search(root)
     }
 
+    /// Waits for a dialog that is attached to the window.
+    func sheet(line: Int = #line) async throws -> NSWindow {
+        try await wait("a dialog appears", line: line) { self.window.attachedSheet?.isVisible == true }
+        try await settle(300)
+        return window.attachedSheet!
+    }
+
     func element(_ identifier: String, in window: NSWindow? = nil, line: Int = #line) async throws -> NSView {
         try await wait("element \(identifier)", line: line) { self.find(identifier, in: window) != nil }
         return find(identifier, in: window)!
@@ -86,11 +115,17 @@ final class UIDriver {
 
     func click(
         _ identifier: String, _ modifiers: NSEvent.ModifierFlags = [], count: Int = 1, right: Bool = false,
-        line: Int = #line
+        in window: NSWindow? = nil, line: Int = #line
     ) async throws {
-        let view = try await element(identifier, line: line)
+        let view = try await element(identifier, in: window, line: line)
         view.scrollToVisible(view.bounds)
         try await wait("\(identifier) is hittable", line: line) { self.isHittable(view) }
+        // Destructive buttons ignore the click that activates an app, and a test app is never active
+        // while the screen is locked.
+        if let button = view as? NSButton, !button.acceptsFirstMouse(for: nil), (NSApp as? TestApplication)?.isReallyActive == false {
+            button.performClick(nil)
+            return try await settle()
+        }
         try await click(at: center(of: view), modifiers, count: count, right: right, in: view.window)
     }
 
@@ -244,6 +279,11 @@ final class UIDriver {
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: image)
+        // Dialogs have a translucent background as well.
+        window.effectiveAppearance.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            NSRect(origin: .zero, size: window.frame.size).fill()
+        }
         capture.draw(in: NSRect(origin: .zero, size: window.frame.size))
         guard let sidebar = (window.windowController as? BrowserWindowController)?.sidebar.view as? NSScrollView,
               let list = sidebar.documentView as? NSOutlineView, sidebar.visibleRect.width > 0 else { return image }
