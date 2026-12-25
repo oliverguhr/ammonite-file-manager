@@ -64,6 +64,8 @@ enum MainMenu {
         menu.add(L("Enclosing Folder"), #selector(BrowserWindowController.goUp(_:)), Key.up)
         menu.addItem(.separator())
         menu.add(L("Home"), #selector(BrowserWindowController.goHome(_:)), "h", [.command, .shift])
+        menu.addItem(.separator())
+        menu.add(L("Edit Path…"), #selector(BrowserWindowController.editPath(_:)), "l")
         return menu
     }
 

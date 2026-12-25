@@ -20,7 +20,7 @@ public struct PathSegment: Equatable, Sendable {
     ///
     /// The first and the last segment are never hidden. An empty range means everything fits.
     /// `widths` include the separator that follows each segment.
-    public static func hiddenRange(widths: [Double], ellipsis: Double, available: Double) -> Range<Int> {
+    public static func hiddenRange(widths: [CGFloat], ellipsis: CGFloat, available: CGFloat) -> Range<Int> {
         var total = widths.reduce(0, +)
         guard total > available, widths.count > 2 else { return 1..<1 }
         total += ellipsis

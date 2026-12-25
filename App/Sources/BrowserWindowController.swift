@@ -31,7 +31,9 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         configureToolbar()
 
         sidebar.onOpen = { [weak self] in self?.navigate(to: $0) }
-        pathBar.onNavigate = { [weak self] in self?.navigate(to: $0) }
+        pathBar.onNavigate = { [weak self] in self?.navigate(to: $0, selecting: $1) }
+        pathBar.onEndEditing = { [weak self] in self?.focusFileView() }
+        pathBar.onOpenInTerminal = { Self.openInTerminal([$0]) }
         area.onOpen = { [weak self] in self?.open($0) }
         area.onSort = { [weak self] in self?.sort(by: $0, ascending: $1) }
         area.onChange = { [weak self] in self?.updateStatus() }
@@ -60,8 +62,24 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         pathBar.path = path
         window?.title = PathSegment.segments(of: path).last!.name
         area.show(path, options: ListingOptions(), selecting: ids)
-        window?.makeFirstResponder(area.fileView)
+        focusFileView()
         updateFreeSpace()
+    }
+
+    private func focusFileView() {
+        window?.makeFirstResponder(area.fileView)
+    }
+
+    @objc func editPath(_ sender: Any?) {
+        pathBar.beginEditing()
+    }
+
+    static func openInTerminal(_ folders: [String]) {
+        guard let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") else { return }
+        NSWorkspace.shared.open(
+            folders.map { URL(filePath: $0, directoryHint: .isDirectory) }, withApplicationAt: terminal,
+            configuration: NSWorkspace.OpenConfiguration()
+        )
     }
 
     @objc func goBack(_ sender: Any?) {

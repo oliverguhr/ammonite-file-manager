@@ -49,7 +49,7 @@ public enum PathInput {
 ///
 /// The first Tab completes as far as the name is unambiguous. When it is ambiguous, further Tabs step
 /// through the candidates.
-public struct PathCompleter {
+public struct PathCompleter: Sendable {
     private var candidates: [String] = []
     private var index = 0
     private var lastResult: String?
