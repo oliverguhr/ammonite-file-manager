@@ -370,7 +370,6 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
              $0.trailingAnchor.constraint(equalTo: guide.trailingAnchor)]
         })
         split.addSplitViewItem(NSSplitViewItem(viewController: content))
-        split.splitView.setPosition(210, ofDividerAt: 0)
         // Remembers the width of the sidebar.
         if !LaunchOptions.current.isTesting { split.splitView.autosaveName = "browser" }
         return split

@@ -11,6 +11,8 @@ scripts/build.sh debug                    # debug build in build/debug/Ammonite.
 open build/Ammonite.app                   # run
 swift test --package-path AmmoniteCore    # unit tests
 scripts/ui-test.sh [name filter]          # UI tests, screenshots in build/screenshots/
+scripts/snapshot.sh [en|de]               # draw predefined states into build/snapshots/
+scripts/check-localization.sh             # find missing German translations
 scripts/smoke-test.sh                     # launch the built app for ten seconds
 ```
 

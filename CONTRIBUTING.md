@@ -12,6 +12,9 @@ scripts/build.sh                          # release build in build/Ammonite.app
 swift test --package-path AmmoniteCore    # unit tests
 scripts/ui-test.sh                        # UI tests, about a minute
 scripts/ui-test.sh Selection              # only the UI tests whose name contains "Selection"
+scripts/ui-test.sh "Copying 10 GB"        # writes 20 GB to the disk, therefore only on request
+scripts/snapshot.sh en                    # draws all important states, also with "de"
+scripts/check-localization.sh             # finds missing German translations
 scripts/smoke-test.sh                     # launches the built app for ten seconds
 ```
 
@@ -25,7 +28,7 @@ touch your own files. Screenshots of every step are written to `build/screenshot
 - Nothing is deleted permanently. Removing a user's file always means moving it to the Trash.
 - Every user-facing string goes through `L("…")` and needs a German translation in
   `App/Resources/de.lproj`.
-- Every control has an accessibility label and a stable accessibility identifier.
+- Every control has an accessibility label and a stable accessibility identifier (`NSControl.describe`).
 - Identifiers, comments, commit messages and documentation are written in English.
 - Record design decisions with one sentence of reasoning in [docs/DECISIONS.md](docs/DECISIONS.md).
 

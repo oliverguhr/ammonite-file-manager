@@ -122,8 +122,29 @@ Entries marked **Open question** deviate from the specification or need an answe
 - **⌘R shows the selection in Finder**, because Finder uses this shortcut for showing an item in its
   enclosing folder.
 
+## Polish
+
+- **The app saves its session itself** instead of using the window restoration of macOS, because that is
+  switched off by default in System Settings and the specification asks for it unconditionally.
+- **A restored folder that no longer exists shows the usual explanation**, because looking for a
+  replacement at launch could block on a network volume that is not reachable.
+- **`--open` neither restores nor saves the session**, so that tests leave no traces.
+- **⌘. cancels all running file operations**, because the progress window never takes the keyboard focus.
+- **Return in the sidebar opens the selected folder**, and Tab leads from the files to the sidebar.
+- **Arranging columns and favorites needs the mouse**, as in Finder. Everything else that section 4 of the
+  specification calls an action has a menu command or a key.
+- **The back, forward and view buttons in the toolbar have labels but no accessibility identifiers**,
+  because macOS creates them and offers no way to set one.
+- **German uses the informal address (du)**, as macOS does.
+
 ## Tests
 
+- **`scripts/check-localization.sh` compares the strings in the code with the translation** and runs in CI,
+  because a missing translation is otherwise only visible in the German app.
+- **Snapshots are drawn by AppKit with plain backgrounds instead of the translucent materials**, because
+  these need a screen.
+- **The copy of 10 GB is tested only on request** (`scripts/ui-test.sh "Copying 10 GB"`), because it writes
+  20 GB to the disk.
 - **The UI tests refuse to run outside of a disk image made by `scripts/fixtures.sh`**, both in the
   script and in the app, because they change and trash files next to the opened folder.
 - **Four instances of the app share the UI tests**, each with its own clone of the disk image, which

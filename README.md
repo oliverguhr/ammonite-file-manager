@@ -17,10 +17,11 @@ Version 0.1.0 is in development. Try it on files that you have a backup of.
 | 3. Selection and icon view | done |
 | 4. File operations | done |
 | 5. Integration | done |
-| 6. Polish | open |
+| 6. Polish | done |
 
-What works today: everything in the feature list below. Still missing: restoring windows on the next
-launch, the German translation and the final checks with very large folders and files.
+All features below are implemented and covered by automated tests. What these tests cannot reach, above
+all everything that involves other apps, still needs a manual check: dragging to and from Finder, promised
+files, sharing, and real network volumes.
 [docs/PLAN.md](docs/PLAN.md) lists every step, [docs/TESTING.md](docs/TESTING.md) what has been
 verified and what has not.
 
@@ -39,6 +40,9 @@ verified and what has not.
 - **Quick Look, drag and drop, Open With, Share** and a clipboard shared with Finder.
 - **Sidebar** with favorites, standard folders and volumes; tabs and multiple windows.
 - **Filter** for the current folder, type-ahead and automatic refresh when files change.
+- **Restores** windows, tabs and folders on the next launch.
+- **Large folders:** 50,000 entries open in about a second.
+- **English and German**, light and dark mode, VoiceOver labels and full keyboard control.
 
 ## Keyboard shortcuts
 
@@ -59,6 +63,8 @@ verified and what has not.
 | ⌘R | Show in Finder |
 | ⌃⌘T | Add to or remove from the favorites |
 | ⌘E | Eject the volume |
+| ⌘. | Cancel all file operations |
+| Return in the sidebar | Open the selected folder |
 | ⌘, | Settings |
 | ⌘F | Filter the current folder; Escape removes the filter |
 | ⇧⌘. | Show or hide hidden files |
@@ -99,9 +105,12 @@ skips state restoration.
 swift test --package-path AmmoniteCore    # unit tests
 scripts/ui-test.sh                        # UI tests on a temporary fixture tree
 scripts/smoke-test.sh                     # launches the built app for ten seconds
+scripts/snapshot.sh                       # draws all important states into build/snapshots/
+scripts/check-localization.sh             # finds missing German translations
 ```
 
-The UI tests run locally before a release and are not part of CI.
+The UI tests run locally before a release and are not part of CI. They run inside the debug build and are
+not XCUITests; [docs/DECISIONS.md](docs/DECISIONS.md) explains why.
 
 ## Permissions
 

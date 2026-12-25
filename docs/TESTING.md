@@ -128,3 +128,58 @@ Manual checklist:
 5. Drag a folder into the favorites, change the order and drag it out again.
 6. Right-click a text file and choose another app under Open With.
 7. Connect a USB drive. It appears in the sidebar and its button ejects it.
+
+## Milestone 6: Polish
+
+- **Smoke test:** passed. In addition, the release build was started with a prepared session of two
+  windows, one of them with two tabs. It restored both and saved them again.
+- **Unit tests:** 69 tests in 16 suites.
+- **Verified by assertion (UI tests):** 45 tests, among them: windows, tabs, frames and folders are
+  restored; 50,000 entries open and scroll in both views; Tab and Return in the sidebar; every command is
+  in the menu bar with its shortcut, and no shortcut is used twice, with and without tabs; every control
+  that the app creates has a label and an identifier in the accessibility hierarchy. The hierarchy and the
+  list of shortcuts are written to `build/screenshots/*.txt`.
+- **On request:** `scripts/ui-test.sh "Copying 10 GB"` copies between two volumes, cancels after a third,
+  checks that neither a file nor used space is left, and then copies everything.
+- **Fresh clone:** `scripts/build.sh`, the unit tests and the UI tests passed in a new clone.
+- **Verified by visual review:** all snapshots from `scripts/snapshot.sh` in English and a selection in
+  German, plus the screenshots of the UI tests. The review of this milestone led to these changes: the
+  hint below the favorites was cut off in German and too pale in dark mode, and the titles of file
+  operations were grammatically wrong in German for several items.
+- **Found by the new tests:** ⌘N opened a tab instead of a window; VoiceOver did not get the labels of
+  text fields and buttons, because macOS asks their cells.
+- **Unverified:** how VoiceOver reads the app; the translucent materials of sidebar and toolbar, which
+  cannot be drawn without a screen; the contents of the Quick Look panel, which another process draws; the
+  permission dialogs of macOS and the way through Full Disk Access.
+
+Manual checklist:
+
+1. Open two windows, one with several tabs, quit with ⌘Q and start the app again. Everything is back.
+2. Turn on VoiceOver with ⌘F5 and move through the sidebar, the path bar and the files.
+3. Open `~/.Trash` with ⌘L. Without Full Disk Access the app explains what to do.
+4. Set the system language to German and look through the menus.
+5. Scroll a folder with many thousands of files with the trackpad.
+
+## Acceptance criteria
+
+The criteria from section 9 of the [specification](../SPEC.md), checked with the final build.
+
+| Criterion | Result | Evidence |
+|---|---|---|
+| The app launches, and the path is visible in every state and editable with ⌘L. | Verified | `scripts/smoke-test.sh`; UI tests `Window shows sidebar and path bar`, `Path bar edit mode`, `Path bar marks invalid paths`, `Long paths are truncated in the middle`; the path bar is visible in every snapshot and has no command to hide it |
+| All cases of the selection table behave the same in list and icon view and are covered by tests. | Verified | `SelectionModelTests` with the same cases for a list and a grid; UI tests `Selection table in list view` and `Selection table in icon view` with the same 18 cases |
+| A folder with 50,000 files opens in under two seconds and scrolls smoothly. | Verified, feel needs a manual check | UI test `50,000 entries open and scroll quickly` on the debug build: opened in 0.8 to 1.3 s, 95 % of the frames took less than 12 ms to lay out and draw. How smooth it looks on a screen needs a person. |
+| Copying 10 GB shows progress, can be cancelled and leaves no partial files behind after cancelling. | Verified | UI test `Copying 10 GB` between two disk images; `VolumeTests` for cancelling halfway |
+| Every action from section 4 is reachable through the menu bar and the keyboard. | Verified | UI tests `Menu bar reaches every action`, `Sidebar works with the keyboard` and `Context menu acts on the clicked entry`; exceptions are listed in [DECISIONS.md](DECISIONS.md) |
+| The UI test target passes locally, and this file documents the visual review of the final build, including list and icon view in light and dark mode. | Verified, with a deviation | `scripts/ui-test.sh`: 45 passed, 0 failed. The tests are not XCUITests, because Xcode is not available. Review: snapshots `List`, `Icons`, `Selection in the list`, `Path bar in edit mode`, `Path bar with an invalid path`, `Conflict dialog`, `Settings` and `Progress` in light and dark mode |
+| A fresh clone builds and passes the tests with the documented commands, locally and in CI. | Locally verified, **CI requires manual verification** | Built and tested in a new clone. The workflow has never run, because the repository has no remote yet. |
+| The README, `CHANGELOG.md` and the files in `docs/` reflect the state of the latest commit. | Verified | Reviewed in the last step of milestone 6 |
+
+## Open items that need a person
+
+- **Screenshots for the README.** The README contains a marked placeholder.
+- **Everything that involves other apps:** dragging to and from Finder, promised files, the clipboard
+  together with Finder, Open With, changing the default app, Share, Show in Finder and Open in Terminal.
+- **The first run of the CI workflow** after the repository has been published.
+- **Network volumes and volumes without a Trash.**
+- The manual checklists of all milestones above.

@@ -55,4 +55,4 @@ when the build and the tests pass. `[x]` is done, `[ ]` is open.
 - [x] 6.4 Accessibility and hierarchy dump, review of all keyboard shortcuts
 - [x] 6.5 German localization
 - [x] 6.6 Snapshot mode and visual review
-- [ ] 6.7 Final pass over README and documentation
+- [x] 6.7 Final pass over README and documentation
