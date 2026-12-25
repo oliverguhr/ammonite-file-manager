@@ -13,38 +13,44 @@ final class FileAreaController: NSViewController {
     private(set) var selection = SelectionModel()
 
     private(set) lazy var listView = ListView(area: self)
-    var fileView: FileView { listView }
+    private(set) lazy var iconView = IconView(area: self)
+    private(set) var mode = ViewMode.list
+    var fileView: FileView { mode == .list ? listView : iconView }
 
-    private let scrollView = NSScrollView()
+    private let listScrollView = NSScrollView()
+    private let iconScrollView = NSScrollView()
     private let message = MessageView()
     private var watcher: FolderWatcher?
     private var pendingSelection: [FileEntry.ID] = []
+    private var typed = TypeAhead()
 
     override func loadView() {
         view = NSView()
-        for child in [scrollView, message] {
-            child.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(child)
+        for (scrollView, document) in [(listScrollView, listView as NSView), (iconScrollView, iconView)] {
+            scrollView.hasVerticalScroller = true
+            scrollView.hasHorizontalScroller = scrollView === listScrollView
+            scrollView.autohidesScrollers = true
+            scrollView.documentView = document
+            scrollView.frame = view.bounds
+            scrollView.autoresizingMask = [.width, .height]
+            view.addSubview(scrollView)
         }
+        iconScrollView.isHidden = true
+        message.isHidden = true
+        message.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(message)
         NSLayoutConstraint.activate([
-            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             message.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             message.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             message.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -40),
         ])
-        scrollView.hasVerticalScroller = true
-        scrollView.hasHorizontalScroller = true
-        scrollView.autohidesScrollers = true
-        scrollView.documentView = fileView
-        message.isHidden = true
     }
 
     // MARK: Contents
 
-    func show(_ path: String, options: ListingOptions, selecting ids: [FileEntry.ID] = []) {
+    func show(
+        _ path: String, options: ListingOptions, mode: ViewMode, iconSize: Double, selecting ids: [FileEntry.ID] = []
+    ) {
         folder.onChange = nil
         folder = FolderModel(path: path, options: options)
         folder.onChange = { [weak self] in self?.entriesChanged() }
@@ -52,8 +58,9 @@ final class FileAreaController: NSViewController {
         pendingSelection = ids
         listView.showSortOrder(options)
         message.isHidden = true
+        setMode(mode, iconSize: iconSize)
         fileView.reloadEntries()
-        scrollView.contentView.scroll(to: .zero)
+        fileView.scroll(.zero)
         onChange?()
 
         let folder = folder
@@ -62,6 +69,26 @@ final class FileAreaController: NSViewController {
         }
         Task { await folder.load() }
     }
+
+    /// Switches the view and keeps the selection.
+    func setMode(_ newMode: ViewMode, iconSize: Double) {
+        iconView.iconSize = iconSize
+        guard newMode != mode else { return }
+        let hadFocus = view.window?.firstResponder === fileView
+        mode = newMode
+        listScrollView.isHidden = mode != .list
+        iconScrollView.isHidden = mode != .icons
+        entriesChanged()
+        if let lead = selection.lead { fileView.scrollToEntry(lead) }
+        if hadFocus { view.window?.makeFirstResponder(fileView) }
+    }
+
+    func columnsChanged() {
+        selection.columns = mode == .list ? 1 : iconView.columns
+    }
+
+    /// The entries in the order of the current view. Only the list shows expanded folders.
+    private var orderedNodes: [FileNode] { mode == .list ? folder.visible : folder.roots }
 
     func setOptions(_ options: ListingOptions) {
         listView.showSortOrder(options)
@@ -87,7 +114,8 @@ final class FileAreaController: NSViewController {
     }
 
     private func entriesChanged() {
-        selection.setOrder(folder.visible.map(\.entry.id))
+        selection.setOrder(orderedNodes.map(\.entry.id))
+        columnsChanged()
         fileView.reloadEntries()
         applyPendingSelection()
         message.show(error: folder.error, isEmpty: folder.visible.isEmpty, isFiltered: !folder.options.filter.isEmpty)
@@ -218,9 +246,26 @@ final class FileAreaController: NSViewController {
         switch key {
         case .upArrow: handle(.arrow(.up, extending: extending))
         case .downArrow: handle(.arrow(.down, extending: extending))
-        case .leftArrow, .rightArrow: expandOrCollapseSelection(expand: key == .rightArrow)
+        case .leftArrow, .rightArrow:
+            if mode == .list {
+                expandOrCollapseSelection(expand: key == .rightArrow)
+            } else {
+                handle(.arrow(key == .rightArrow ? .next : .previous, extending: extending))
+            }
         case NSEvent.SpecialKey(rawValue: 0x1B): handle(.clear)
-        default: return false
+        default: return typeAhead(event)
+        }
+        return true
+    }
+
+    private func typeAhead(_ event: NSEvent) -> Bool {
+        // Function keys have characters in a private Unicode area.
+        guard let characters = event.characters, !characters.isEmpty, characters.unicodeScalars.allSatisfy({
+            $0.value >= 0x20 && $0.value != 0x7F && !(0xF700...0xF8FF).contains($0.value)
+        }) else { return false }
+        let nodes = orderedNodes
+        if let index = typed.type(characters, at: ProcessInfo.processInfo.systemUptime, in: nodes.map(\.entry.name)) {
+            handle(.click(nodes[index].entry.id))
         }
         return true
     }

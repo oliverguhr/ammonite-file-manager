@@ -52,13 +52,20 @@ enum MainMenu {
         menu.add(L("Copy"), #selector(NSText.copy(_:)), "c")
         menu.add(L("Paste"), #selector(NSText.paste(_:)), "v")
         menu.add(L("Select All"), #selector(NSResponder.selectAll(_:)), "a")
+        menu.addItem(.separator())
+        menu.add(L("Filter…"), #selector(BrowserWindowController.findInFolder(_:)), "f")
         return menu
     }
 
     private static func viewMenu() -> NSMenu {
         let menu = NSMenu(title: L("View"))
+        menu.add(L("as List"), #selector(BrowserWindowController.showList(_:)), "1")
+        menu.add(L("as Icons"), #selector(BrowserWindowController.showIcons(_:)), "2")
+        menu.addItem(.separator())
         menu.addSubmenu(sortMenu())
         menu.addSubmenu(ListView.columnsMenu())
+        menu.add(L("Larger Icons"), #selector(BrowserWindowController.enlargeIcons(_:)), "+")
+        menu.add(L("Smaller Icons"), #selector(BrowserWindowController.shrinkIcons(_:)), "-")
         menu.addItem(.separator())
         menu.add(L("Show Hidden Files"), #selector(BrowserWindowController.toggleHiddenFiles(_:)), ".", [.command, .shift])
         menu.addItem(.separator())

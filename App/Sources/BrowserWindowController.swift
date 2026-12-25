@@ -13,6 +13,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     var path: String { history.current }
 
     private var freeSpace = ""
+    private(set) var filter = ""
 
     init(path: String) {
         history = NavigationHistory(path)
@@ -37,6 +38,8 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         area.onOpen = { [weak self] in self?.open($0) }
         area.onSort = { [weak self] in self?.sort(by: $0, ascending: $1) }
         area.onChange = { [weak self] in self?.updateStatus() }
+        statusBar.slider.target = self
+        statusBar.slider.action = #selector(iconSizeChanged)
         NotificationCenter.default.addObserver(
             self, selector: #selector(preferencesChanged), name: Preferences.didChange, object: nil
         )
@@ -64,12 +67,17 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     private func showCurrentFolder(selecting ids: [FileEntry.ID] = []) {
         pathBar.path = path
         window?.title = PathSegment.segments(of: path).last!.name
-        area.show(path, options: listingOptions(), selecting: ids)
+        filter = ""
+        searchField?.stringValue = ""
+        area.show(
+            path, options: listingOptions(), mode: viewSettings.mode, iconSize: viewSettings.iconSize, selecting: ids
+        )
+        showViewSettings()
         focusFileView()
         updateFreeSpace()
     }
 
-    private func focusFileView() {
+    func focusFileView() {
         window?.makeFirstResponder(area.fileView)
     }
 
@@ -151,14 +159,54 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         get { Preferences.viewSettings[path] }
         set {
             Preferences.viewSettings[path] = newValue
+            area.setMode(newValue.mode, iconSize: newValue.iconSize)
             area.setOptions(listingOptions())
+            showViewSettings()
         }
+    }
+
+    private func showViewSettings() {
+        statusBar.slider.isHidden = viewSettings.mode != .icons
+        statusBar.slider.doubleValue = viewSettings.iconSize
+        viewSwitch?.selectedIndex = viewSettings.mode == .list ? 0 : 1
+    }
+
+    @objc func showList(_ sender: Any?) { viewSettings.mode = .list }
+
+    @objc func showIcons(_ sender: Any?) { viewSettings.mode = .icons }
+
+    @objc func switchView(_ sender: NSToolbarItemGroup) {
+        viewSettings.mode = sender.selectedIndex == 0 ? .list : .icons
+    }
+
+    @objc func iconSizeChanged(_ sender: NSSlider) { viewSettings.iconSize = sender.doubleValue.rounded() }
+
+    @objc func enlargeIcons(_ sender: Any?) { scaleIcons(by: 1.25) }
+
+    @objc func shrinkIcons(_ sender: Any?) { scaleIcons(by: 0.8) }
+
+    private func scaleIcons(by factor: Double) {
+        let sizes = ViewSettings.iconSizes
+        viewSettings.iconSize = min(max((viewSettings.iconSize * factor).rounded(), sizes.lowerBound), sizes.upperBound)
+    }
+
+    // MARK: Filter
+
+    @objc func findInFolder(_ sender: Any?) {
+        searchItem?.beginSearchInteraction()
+        window?.makeFirstResponder(searchField)
+    }
+
+    func setFilter(_ text: String) {
+        filter = text
+        area.setOptions(listingOptions())
     }
 
     private func listingOptions() -> ListingOptions {
         ListingOptions(
             sortKey: viewSettings.sortKey, ascending: viewSettings.ascending,
-            foldersFirst: Preferences.foldersFirst, showHidden: Preferences.showHidden
+            foldersFirst: Preferences.foldersFirst, showHidden: Preferences.showHidden,
+            filter: filter
         )
     }
 
@@ -192,7 +240,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
 
     private func updateStatus() {
         let selected = area.selectedEntries
-        let count = area.folder.visible.count
+        let count = area.selection.order.count
         var parts = [L("%lld items", count)]
         if !selected.isEmpty {
             let size = selected.compactMap(\.size).reduce(0, +)
@@ -222,6 +270,8 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
         let name = item.representedObject as? String
         switch item.action {
+        case #selector(showList): item.state = viewSettings.mode == .list ? .on : .off
+        case #selector(showIcons): item.state = viewSettings.mode == .icons ? .on : .off
         case #selector(toggleHiddenFiles): item.state = Preferences.showHidden ? .on : .off
         case #selector(toggleFoldersFirst): item.state = Preferences.foldersFirst ? .on : .off
         case #selector(sortByMenuItem): item.state = name == viewSettings.sortKey.rawValue ? .on : .off
@@ -238,6 +288,8 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         switch action {
         case #selector(goBack): return history.canGoBack
         case #selector(goForward): return history.canGoForward
+        case #selector(enlargeIcons), #selector(shrinkIcons): return viewSettings.mode == .icons
+        case #selector(toggleColumn): return viewSettings.mode == .list
         case #selector(goUp): return path != "/" && !isEditingText
         case #selector(openSelection): return !area.selection.selected.isEmpty && !isEditingText
         default: return true
