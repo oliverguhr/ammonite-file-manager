@@ -32,8 +32,8 @@ when the build and the tests pass. `[x]` is done, `[ ]` is open.
 
 ## Milestone 4: File operations
 
-- [ ] 4.1 Core: operation engine with staging, conflicts, cancel and per-item errors
-- [ ] 4.2 Core: undo and redo of operations
+- [x] 4.1 Core: operation engine with staging, conflicts, cancel and per-item errors
+- [x] 4.2 Core: undo and redo of operations
 - [ ] 4.3 App: operation queue, progress window, conflict dialog, error report
 - [ ] 4.4 App: menu commands, inline rename, clipboard
 - [ ] 4.5 UI tests for rename, copy, move, conflict, Trash and undo

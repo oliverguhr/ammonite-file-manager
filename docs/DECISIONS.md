@@ -67,3 +67,23 @@ Entries marked **Open question** deviate from the specification or need an answe
 - **Type-ahead only matches the beginning of names** and starts over after one second.
 - **The delegate of the collection view is a separate object**, because `NSCollectionView` forwards
   `willDisplayItem` to its delegate and loops forever when it is its own delegate.
+
+## File operations
+
+- **Copies are made in a staging folder on the destination volume** (`.itemReplacementDirectory`, or a
+  hidden folder next to the destination on volumes without one) and moved to their place when they are
+  complete, because a cancelled copy must not leave partial files behind.
+- **Items are put in place with an exclusive rename**, because checking for an existing file first
+  leaves a gap in which another program can create one.
+- **Replace moves the existing item to the Trash** instead of overwriting it, because the app never
+  deletes anything and undo can bring it back.
+- **Replace works on whole folders**; there is no merging, as in Finder's default.
+- **Moving to another volume copies first and then moves the original to the Trash.** The original stays
+  when any part of it could not be copied.
+- **Copying an item into its own folder creates a second one**; moving it there does nothing.
+- **Copies keep permissions, dates, extended attributes, access control lists and the Finder lock.**
+  These are applied after the copy is in place, because a locked item cannot be moved.
+- **Transfers run one after the other, short operations have a queue of their own**, so that renaming a
+  file does not wait for a long copy.
+- **Compressing uses `/usr/bin/ditto`**, the tool that creates archives the way Finder does.
+- **Undoing a copy moves the copies to the Trash**, because they may have been changed since.

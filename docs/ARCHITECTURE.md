@@ -23,6 +23,10 @@ scripts/          Build, fixtures, UI tests, smoke test
 - `SelectionModel` decides what is selected. It is a value type: a selection rectangle, for example,
   is computed again from the state before the drag on every mouse movement.
 - `TypeAhead` collects typed characters and finds the entry they lead to.
+- `FileOperation` describes a change of files, `FileOperationRunner` performs it on the current thread,
+  `FileOperationQueue` runs it in the background. `OperationControl` carries progress out and the
+  request to cancel in. The runner reports every step as a `Change`; reverting these undoes the
+  operation, and reverting the changes of that redoes it.
 - `NavigationHistory`, `PathInput`, `PathCompleter` and `PathSegment` contain the logic behind the
   back button and the path bar.
 
