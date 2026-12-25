@@ -52,16 +52,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @discardableResult
     func openWindow(at path: String) -> BrowserWindowController {
-        let controller = BrowserWindowController(path: path)
-        windowControllers.insert(controller)
-        controller.onClose = { [weak self] in self?.windowControllers.remove($0) }
+        let front = NSApp.orderedWindows.first { $0.isVisible && $0.windowController is BrowserWindowController }
+        let controller = makeWindow(at: path)
+        if let front, let window = controller.window {
+            window.setFrame(front.frame.offsetBy(dx: 24, dy: -24), display: false)
+        }
         controller.showWindow(nil)
         // scripts/smoke-test.sh looks for this line.
         FileHandle.standardError.write(Data("Ammonite: window opened\n".utf8))
         return controller
     }
 
+    private func makeWindow(at path: String) -> BrowserWindowController {
+        let controller = BrowserWindowController(path: path)
+        windowControllers.insert(controller)
+        controller.onClose = { [weak self] in self?.windowControllers.remove($0) }
+        return controller
+    }
+
     @objc func newWindow(_ sender: Any?) {
         openWindow(at: NSHomeDirectory())
     }
+
+    /// Opens a tab next to the frontmost one, on the same folder.
+    @objc func newTab(_ sender: Any?) {
+        let browser = NSApp.orderedWindows.lazy.compactMap { $0.windowController as? BrowserWindowController }.first
+        openTab(at: browser?.path ?? NSHomeDirectory(), in: browser?.window)
+    }
+
+    func openTab(at path: String, in window: NSWindow?) {
+        guard let window else { return _ = openWindow(at: path) }
+        let tab = makeWindow(at: path)
+        window.addTabbedWindow(tab.window!, ordered: .above)
+        tab.window?.makeKeyAndOrderFront(nil)
+        tab.focusFileView()
+    }
+
+    @objc func showSettings(_ sender: Any?) { SettingsWindowController.shared.showWindow(nil) }
 }

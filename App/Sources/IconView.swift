@@ -48,6 +48,8 @@ final class IconView: NSCollectionView, FileView {
 
     override func mouseDown(with event: NSEvent) { area.mouseDown(with: event, in: self) }
 
+    override func menu(for event: NSEvent) -> NSMenu? { area.contextMenu(for: event, in: self) }
+
     override func keyDown(with event: NSEvent) {
         if !area.keyDown(with: event) { super.keyDown(with: event) }
     }

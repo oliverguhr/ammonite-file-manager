@@ -14,6 +14,10 @@ Work towards 0.1.0.
   completes with Tab and accepts pasted paths
 - List view with folders that expand in place, sorting that is remembered per folder, optional
   columns and hidden files
+- Quick Look for the selection
+- Drag and drop with other apps, including promised files, and folders that spring open
+- Context menu with Open With, changing the default app, Get Info, Share and more
+- Tabs, favorites, volumes with eject button, info window and settings
 - Copy, move, duplicate, rename, new folder, alias, compress and move to Trash, with undo and redo
 - Progress with remaining time and cancel, a dialog for name conflicts and a report of errors
 - Clipboard that works together with Finder, with cut and paste for moving

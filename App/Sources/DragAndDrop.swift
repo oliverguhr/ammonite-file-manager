@@ -149,7 +149,7 @@ extension FileAreaController: NSDraggingSource {
     func draggingSession(
         _ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext
     ) -> NSDragOperation {
-        context == .withinApplication ? [.copy, .move, .generic] : [.copy, .move, .generic, .link, .delete]
+        context == .withinApplication ? [.copy, .move, .generic, .link] : [.copy, .move, .generic, .link, .delete]
     }
 
     func draggingSession(

@@ -41,11 +41,11 @@ when the build and the tests pass. `[x]` is done, `[ ]` is open.
 ## Milestone 5: Integration
 
 - [x] 5.1 Quick Look
-- [ ] 5.2 Drag and drop with spring-loaded folders
-- [ ] 5.3 Context menu, Open With, Share
-- [ ] 5.4 Tabs, favorites, volumes
-- [ ] 5.5 Info window
-- [ ] 5.6 Settings window
+- [x] 5.2 Drag and drop with spring-loaded folders
+- [x] 5.3 Context menu, Open With, Share
+- [x] 5.4 Tabs, favorites, volumes
+- [x] 5.5 Info window
+- [x] 5.6 Settings window
 
 ## Milestone 6: Polish
 

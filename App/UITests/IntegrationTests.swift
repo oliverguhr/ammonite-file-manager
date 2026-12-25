@@ -68,7 +68,179 @@ extension UITestRunner {
                 ui.browser.area.fileView.draggingExited(info)
                 try ui.expect(ui.find("drop-highlight") == nil, "nothing is highlighted")
             },
+            Test(name: "Context menu acts on the clicked entry") { ui in
+                for view in ["1", "2"] {
+                    try await ui.key(view, .command)
+                    try await ui.click("entry.notes.md")
+                    try await ui.click("entry.readme.txt", .command)
+                    var titles = try await ui.contextMenu(on: "entry.notes.md").items.map(\.title)
+                    try ui.expectEqual(ui.selectedNames, ["notes.md", "readme.txt"], "a selected entry keeps the selection")
+                    for title in [
+                        "Open", "Open With", "Get Info", "Rename", "Duplicate", "Compress", "Copy Path", "Open in Terminal",
+                        "Show in Finder", "Share…", "Move to Trash",
+                    ] { try ui.expect(titles.contains(title), "\(title) is missing") }
+                    let menu = try await ui.contextMenu(on: "entry.data.json")
+                    try ui.expectEqual(ui.selectedNames, ["data.json"], "another entry is selected first")
+                    menu.performActionForItem(at: menu.indexOfItem(withTitle: "Copy Path"))
+                    try ui.expectEqual(FileClipboard.shared.pasteboard.string(forType: .string), ui.tree + "/data.json")
+                    let area = ui.browser.area.fileView
+                    let corner = area.convert(NSPoint(x: area.visibleRect.maxX - 4, y: area.visibleRect.maxY - 4), to: nil)
+                    titles = ui.contextMenu(at: corner).items.map(\.title)
+                    try ui.expect(titles.contains("New Folder") && !titles.contains("Rename"), "\(titles)")
+                    try ui.expectEqual(ui.selectedNames, [])
+                }
+                try await ui.key("1", .command)
+            },
+            Test(name: "Open With and package contents") { ui in
+                try await ui.click("entry.readme.txt")
+                let menu = try ui.menuItem(["File", "Open With", "Other…"]).menu!
+                try ui.expect(menu.items[0].title.hasSuffix("(default)"), menu.items[0].title)
+                try ui.expect(menu.items.last!.title.hasPrefix("Change Default App for"), menu.items.last!.title)
+                try ui.expect(!(try ui.menuItem(["File", "Show Package Contents"]).isEnabled), "not a package")
+                try await ui.click("entry.Sample.app")
+                try await ui.menu("File", "Show Package Contents")
+                try await ui.waitForFolder(ui.tree + "/Sample.app")
+                try ui.expectEqual(ui.names, ["Contents"])
+            },
+            Test(name: "Tabs") { ui in
+                let first = ui.window
+                try await ui.key("t", .command)
+                try await ui.wait("a second tab") { first.tabGroup?.windows.count == 2 }
+                try ui.expect(ui.window !== first, "the new tab is active")
+                try ui.expectEqual(ui.browser.path, ui.tree, "it shows the same folder")
+                ui.browser.navigate(to: ui.tree + "/Alpha")
+                try await ui.waitForFolder(ui.tree + "/Alpha")
+                try await ui.settle(300)
+                await ui.screenshot("two-tabs")
+                try await ui.key("w", .command)
+                try await ui.wait("one tab is left") { (first.tabGroup?.windows.count ?? 1) == 1 }
+                try ui.expect(first.isVisible, "the first tab is still open")
+                try await ui.key("n", .command)
+                try await ui.wait("another window") {
+                    NSApp.orderedWindows.count { $0.isVisible && $0.windowController is BrowserWindowController } == 2
+                }
+            },
+            Test(name: "Favorites and sidebar") { ui in
+                for name in ["Alpha", "Beta"] {
+                    try await ui.click("entry." + name)
+                    try await ui.menu("File", "Add to Favorites")
+                    _ = try await ui.element("favorite.\(ui.tree)/\(name)")
+                }
+                await ui.screenshot("favorites")
+                try await ui.click("favorite.\(ui.tree)/Alpha")
+                try await ui.waitForFolder(ui.tree + "/Alpha")
+                let list = try await ui.element("sidebar") as! NSOutlineView
+                try ui.expectEqual(list.selectedRow, 1, "the current folder is highlighted")
+
+                let section = list.item(atRow: 0)
+                let new = FakeDraggingInfo([ui.tree + "/Gamma"], at: .zero)
+                new.draggingSourceOperationMask.insert(.link)
+                try ui.expectEqual(list.dataSource?.outlineView?(list, validateDrop: new, proposedItem: section, proposedChildIndex: 1), .link)
+                try ui.expectEqual(list.dataSource?.outlineView?(list, acceptDrop: new, item: section, childIndex: 1), true)
+                try ui.expectEqual(Preferences.favorites.paths.map(\.lastComponent), ["Alpha", "Gamma", "Beta"])
+                try ui.expect(FileManager.default.fileExists(atPath: ui.tree + "/Gamma"), "the folder stays where it is")
+                let file = FakeDraggingInfo([ui.tree + "/readme.txt"], at: .zero)
+                try ui.expectEqual(list.dataSource?.outlineView?(list, validateDrop: file, proposedItem: section, proposedChildIndex: 1), [])
+                try ui.expectEqual(
+                    list.dataSource?.outlineView?(
+                        list, validateDrop: file, proposedItem: list.item(atRow: 1), proposedChildIndex: NSOutlineViewDropOnItemIndex
+                    ), .move, "files can be dropped on a favorite"
+                )
+                ui.browser.navigate(to: ui.tree)
+                try await ui.waitForFolder(ui.tree)
+                for name in ["Alpha", "Beta", "Gamma"] {
+                    try await ui.click("entry." + name)
+                    try await ui.menu("File", "Remove from Favorites")
+                }
+                try ui.expectEqual(Preferences.favorites.paths, [])
+            },
+            Test(name: "Volumes can be ejected") { ui in
+                _ = try await ui.element("sidebar./")
+                // Next to the disk image of the fixture, because images cannot be nested.
+                let base = (ui.volume as NSString).deletingLastPathComponent
+                let (image, mount) = (base + "/eject.dmg", base + "/mounted")
+                try FileManager.default.createDirectory(atPath: mount, withIntermediateDirectories: true)
+                try await ui.run("/usr/bin/hdiutil", "create", "-quiet", "-size", "10m", "-fs", "HFS+", "-volname", "Ejectable", image)
+                try await ui.run("/usr/bin/hdiutil", "attach", "-quiet", "-nobrowse", "-mountpoint", mount, image)
+                ui.browser.navigate(to: mount)
+                try await ui.waitForFolder(mount)
+                try ui.expect(try ui.menuItem(["File", "Eject “Ejectable”"]).isEnabled, "the volume can be ejected")
+                try await ui.key("e", .command)
+                try await ui.wait("ejected", timeout: .seconds(15)) {
+                    (try? URL(filePath: mount).resourceValues(forKeys: [.isVolumeKey]))?.isVolume != true
+                }
+            },
+            Test(name: "Info window") { ui in
+                try await ui.click("entry.Beta")
+                try await ui.key("i", .command)
+                @MainActor func info() -> NSWindow? { NSApp.windows.first { $0.isVisible && $0.windowController is InfoWindowController } }
+                try await ui.wait("the window opens") { info() != nil }
+                @MainActor func text(_ name: String) -> String { (ui.find("info." + name, in: info()) as? NSTextField)?.stringValue ?? "" }
+                try await ui.wait("the size is computed") { text("size").contains("3 items") }
+                try ui.expectEqual(text("path"), ui.tree + "/Beta")
+                try ui.expectEqual(text("kind"), "Folder")
+                try ui.expectEqual(text("permissions"), "rwxr-xr-x")
+                await ui.screenshot("folder", of: info())
+                info()?.close()
+                try await ui.click("entry.binary.bin")
+                try await ui.click("entry.data.json", .command)
+                try await ui.menu("File", "Get Info")
+                try await ui.wait("the sum of both") { text("size").contains("2,500,032") }
+                NSApp.appearance = NSAppearance(named: .darkAqua)
+                await ui.screenshot("two-files-dark", of: info())
+                info()?.close()
+            },
+            Test(name: "Settings take effect") { ui in
+                try await ui.key(",", .command)
+                let window = SettingsWindowController.shared.window!
+                try await ui.wait("the window opens") { window.isVisible }
+                await ui.screenshot("light", of: window)
+                @MainActor func choose(_ index: Int, in name: String) async throws {
+                    let popUp = try await ui.element("settings." + name, in: window) as! NSPopUpButton
+                    popUp.selectItem(at: index)
+                    popUp.sendAction(popUp.action, to: popUp.target)
+                }
+                try await choose(1, in: "view")
+                try await ui.wait("icons") { ui.browser.area.mode == .icons }
+                try await choose(0, in: "view")
+                try await choose(1, in: "order")
+                try await ui.wait("descending") { ui.names.first == "Gamma" }
+                try await choose(0, in: "order")
+                try await ui.click("settings.folders-first", in: window)
+                try await ui.wait("mixed") { ui.names.first?.hasPrefix("A very long") == true }
+                try await ui.click("settings.folders-first", in: window)
+                try await choose(1, in: "return")
+                window.close()
+                try await ui.click("entry.Gamma")
+                try await ui.key(UIDriver.Key.enter)
+                try await ui.waitForFolder(ui.tree + "/Gamma")
+                Preferences.returnRenames = true
+            },
         ]
+    }
+}
+
+extension UIDriver {
+    /// Builds the context menu without showing it, because an open menu blocks the app.
+    fileprivate func contextMenu(at point: NSPoint) -> NSMenu {
+        let event = NSEvent.mouseEvent(
+            with: .rightMouseDown, location: point, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+            context: nil, eventNumber: 0, clickCount: 1, pressure: 1
+        )!
+        return browser.area.fileView.menu(for: event)!
+    }
+
+    fileprivate func contextMenu(on identifier: String) async throws -> NSMenu {
+        contextMenu(at: center(of: try await element(identifier)))
+    }
+
+    fileprivate func run(_ tool: String, _ arguments: String...) async throws {
+        let process = Process()
+        process.executableURL = URL(filePath: tool)
+        process.arguments = arguments
+        try process.run()
+        try await wait("\(tool) \(arguments[0])", timeout: .seconds(20)) { !process.isRunning }
+        try expect(process.terminationStatus == 0, "\(tool) \(arguments[0]) failed")
     }
 }
 

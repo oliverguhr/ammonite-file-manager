@@ -69,7 +69,12 @@ remove() {
     base=$(dirname "$volume")
     [[ $(basename "$base") == ammonite-fixture.* ]] || { echo "Not a fixture: $1" >&2; exit 1; }
     hdiutil detach -quiet -force "$volume"
-    rm -f "$base/image.sparseimage"
+    # The test for ejecting a volume brings its own image.
+    if [[ -d "$base/mounted" ]]; then
+        hdiutil detach -quiet -force "$base/mounted" 2> /dev/null || true
+        rmdir "$base/mounted"
+    fi
+    rm -f "$base/image.sparseimage" "$base/eject.dmg"
     rmdir "$volume" "$base"
 }
 

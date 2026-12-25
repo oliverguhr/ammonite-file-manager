@@ -20,6 +20,8 @@ enum MainMenu {
         let menu = NSMenu(title: "Ammonite")
         menu.add(L("About Ammonite"), #selector(NSApplication.orderFrontStandardAboutPanel(_:)))
         menu.addItem(.separator())
+        menu.add(L("Settings…"), #selector(AppDelegate.showSettings(_:)), ",")
+        menu.addItem(.separator())
         let services = NSMenuItem(title: L("Services"), action: nil, keyEquivalent: "")
         services.submenu = NSMenu(title: L("Services"))
         NSApp.servicesMenu = services.submenu
@@ -36,11 +38,18 @@ enum MainMenu {
     private static func fileMenu() -> NSMenu {
         let menu = NSMenu(title: L("File"))
         menu.add(L("New Window"), #selector(AppDelegate.newWindow(_:)), "n")
+        menu.add(L("New Tab"), #selector(AppDelegate.newTab(_:)), "t")
         menu.add(L("New Folder"), #selector(BrowserWindowController.newFolder(_:)), "n", [.command, .shift])
         menu.addItem(.separator())
         menu.add(L("Open"), #selector(BrowserWindowController.openSelection(_:)), Key.down)
         menu.addAlternativeShortcut("o")
+        menu.addSubmenu(OpenWithMenu.make())
+        menu.add(L("Show Package Contents"), #selector(BrowserWindowController.showPackageContents(_:)))
         menu.add(L("Quick Look"), #selector(BrowserWindowController.toggleQuickLook(_:)), "y")
+        menu.add(L("Get Info"), #selector(BrowserWindowController.showInfo(_:)), "i")
+        menu.add(L("Share…"), #selector(BrowserWindowController.shareSelection(_:)))
+        menu.add(L("Show in Finder"), #selector(BrowserWindowController.showInFinder(_:)), "r")
+        menu.add(L("Open in Terminal"), #selector(BrowserWindowController.openInTerminal(_:)))
         menu.addItem(.separator())
         menu.add(L("Rename"), #selector(BrowserWindowController.renameSelection(_:)))
         menu.add(L("Duplicate"), #selector(BrowserWindowController.duplicateSelection(_:)), "d")
@@ -49,7 +58,11 @@ enum MainMenu {
         menu.addItem(.separator())
         menu.add(L("Move to Trash"), #selector(BrowserWindowController.moveToTrash(_:)), Key.backspace)
         menu.addItem(.separator())
+        menu.add(L("Add to Favorites"), #selector(BrowserWindowController.toggleFavorite(_:)), "t", [.command, .control])
+        menu.add(L("Eject"), #selector(BrowserWindowController.ejectVolume(_:)), "e")
+        menu.addItem(.separator())
         menu.add(L("Close"), #selector(NSWindow.performClose(_:)), "w")
+        menu.add(L("Close All Tabs"), #selector(BrowserWindowController.closeAllTabs(_:)), "w", [.command, .shift])
         return menu
     }
 
@@ -60,6 +73,7 @@ enum MainMenu {
         menu.addItem(.separator())
         menu.add(L("Cut"), #selector(NSText.cut(_:)), "x")
         menu.add(L("Copy"), #selector(NSText.copy(_:)), "c")
+        menu.add(L("Copy Path"), #selector(BrowserWindowController.copyPath(_:)), "c", [.command, .option])
         menu.add(L("Paste"), #selector(NSText.paste(_:)), "v")
         menu.add(L("Move Items Here"), #selector(BrowserWindowController.moveItemsHere(_:)), "v", [.command, .option])
         menu.add(L("Select All"), #selector(NSResponder.selectAll(_:)), "a")

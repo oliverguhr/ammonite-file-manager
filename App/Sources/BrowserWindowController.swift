@@ -30,6 +30,8 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         super.init(window: window)
         window.minSize = NSSize(width: 560, height: 320)
         window.isRestorable = false
+        window.tabbingMode = .preferred
+        window.tabbingIdentifier = "browser"
         window.delegate = self
         window.contentViewController = makeSplitView()
         window.setContentSize(NSSize(width: 960, height: 600))
@@ -37,9 +39,14 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         configureToolbar()
 
         sidebar.onOpen = { [weak self] in self?.navigate(to: $0) }
+        sidebar.onEject = { [weak self] in self?.eject($0) }
+        sidebar.onDrop = { [weak self] in self?.receive($0, in: $1, isMove: $2) }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(volumeDisappeared), name: NSWorkspace.didUnmountNotification, object: nil
+        )
         pathBar.onNavigate = { [weak self] in self?.navigate(to: $0, selecting: $1) }
         pathBar.onEndEditing = { [weak self] in self?.focusFileView() }
-        pathBar.onOpenInTerminal = { Self.openInTerminal([$0]) }
+        pathBar.onOpenInTerminal = { Self.launchTerminal(in: [$0]) }
         area.onOpen = { [weak self] in self?.open($0) }
         area.onSort = { [weak self] in self?.sort(by: $0, ascending: $1) }
         area.onChange = { [weak self] in
@@ -64,6 +71,13 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         onClose?(self)
     }
 
+    /// The plus button in the tab bar.
+    override func newWindowForTab(_ sender: Any?) { AppDelegate.shared.newTab(sender) }
+
+    @objc func closeAllTabs(_ sender: Any?) {
+        for tab in window?.tabGroup?.windows ?? [window].compactMap(\.self) { tab.performClose(sender) }
+    }
+
     func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? { OperationCenter.shared.undoManager }
 
     func windowWillReturnFieldEditor(_ sender: NSWindow, to client: Any?) -> Any? {
@@ -83,6 +97,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
 
     private func showCurrentFolder(selecting ids: [FileEntry.ID] = []) {
         pathBar.path = path
+        sidebar.currentPath = path
         window?.title = PathSegment.segments(of: path).last!.name
         filter = ""
         searchField?.stringValue = ""
@@ -102,7 +117,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         pathBar.beginEditing()
     }
 
-    static func openInTerminal(_ folders: [String]) {
+    static func launchTerminal(in folders: [String]) {
         guard let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") else { return }
         NSWorkspace.shared.open(
             folders.map { URL(filePath: $0, directoryHint: .isDirectory) }, withApplicationAt: terminal,
@@ -227,7 +242,16 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     }
 
     @objc private func preferencesChanged() {
+        area.setMode(viewSettings.mode, iconSize: viewSettings.iconSize)
         area.setOptions(listingOptions())
+        showViewSettings()
+    }
+
+    /// Explains why the folder is gone, instead of still showing its entries.
+    @objc private func volumeDisappeared(_ notification: Notification) {
+        guard let volume = notification.userInfo?[NSWorkspace.volumeURLUserInfoKey] as? URL,
+              path == volume.path || path.hasPrefix(volume.path + "/") else { return }
+        Task { [folder = area.folder] in await folder.refresh(changed: nil) }
     }
 
     private func sort(by key: SortKey, ascending: Bool) {
@@ -293,7 +317,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         case #selector(sortByMenuItem): item.state = name == viewSettings.sortKey.rawValue ? .on : .off
         case #selector(toggleColumn):
             item.state = area.listView.tableColumn(withIdentifier: .init(name!))?.isHidden == false ? .on : .off
-        default: break
+        default: updateTitle(of: item)
         }
         return isEnabled(item.action)
     }
@@ -301,7 +325,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     func isEnabled(_ action: Selector?) -> Bool {
         // While a text is edited, these shortcuts belong to the text field.
         let isEditingText = window?.firstResponder is NSText
-        if let isEnabled = isFileCommandEnabled(action) { return isEnabled && !isEditingText }
+        if let isEnabled = isFileCommandEnabled(action) ?? isItemCommandEnabled(action) { return isEnabled && !isEditingText }
         switch action {
         case #selector(goBack): return history.canGoBack
         case #selector(goForward): return history.canGoForward
@@ -318,7 +342,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     private func makeSplitView() -> NSSplitViewController {
         let split = NSSplitViewController()
         let sidebarItem = NSSplitViewItem(sidebarWithViewController: sidebar)
-        sidebarItem.minimumThickness = 160
+        sidebarItem.minimumThickness = 180
         sidebarItem.maximumThickness = 320
         split.addSplitViewItem(sidebarItem)
 
@@ -342,6 +366,9 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
              $0.trailingAnchor.constraint(equalTo: guide.trailingAnchor)]
         })
         split.addSplitViewItem(NSSplitViewItem(viewController: content))
+        split.splitView.setPosition(210, ofDividerAt: 0)
+        // Remembers the width of the sidebar.
+        if !LaunchOptions.current.isTesting { split.splitView.autosaveName = "browser" }
         return split
     }
 }

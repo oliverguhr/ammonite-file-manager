@@ -101,6 +101,27 @@ Entries marked **Open question** deviate from the specification or need an answe
 - **Make Alias has the shortcut ⌃⌘A**, as in Finder; Compress and Rename have none in the menu, also as
   in Finder.
 
+## Integration
+
+- **Space continues a name that is being typed and otherwise opens Quick Look**, as in Finder.
+- **With several selected items the arrow keys step through them inside of Quick Look**; with a single
+  one they move the selection, so that a whole folder can be viewed.
+- **Dropped files move within a volume and are copied to another one**, as in Finder; ⌥ and ⌘ override
+  this.
+- **Files promised by other apps are received in a staging folder and then copied into place**, because
+  the other app would overwrite existing files without asking.
+- **Folders spring open after the delay from System Settings** (`com.apple.springing.delay`).
+- **⌘T opens the current folder in a new tab**, because a second view on the same place is the usual
+  reason for a tab. ⌘N opens the home folder.
+- **⌥⌘C copies the path** of the selection or, when nothing is selected, of the folder, one per line.
+- **Favorites are separate from the standard folders** and start out empty, because the standard folders
+  are always listed.
+- **Favorites are stored by path.** A renamed folder has to be added again.
+- **The info window is read-only.** The specification asks for showing the details.
+- **Get Info on several items shows their total size** in one window instead of opening many.
+- **⌘R shows the selection in Finder**, because Finder uses this shortcut for showing an item in its
+  enclosing folder.
+
 ## Tests
 
 - **The UI tests refuse to run outside of a disk image made by `scripts/fixtures.sh`**, both in the

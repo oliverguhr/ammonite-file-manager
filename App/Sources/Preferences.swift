@@ -32,6 +32,20 @@ enum Preferences {
         set { set(newValue, "returnRenames") }
     }
 
+    static var favorites: Favorites {
+        get { Favorites(defaults.stringArray(forKey: "favorites") ?? []) }
+        set { set(newValue.paths, "favorites") }
+    }
+
+    /// How folders are shown that have no settings of their own.
+    static var standardView: ViewSettings {
+        get { viewSettings.standard }
+        set {
+            viewSettings.standard = newValue
+            NotificationCenter.default.post(name: didChange, object: nil)
+        }
+    }
+
     private static func set(_ value: Any, _ key: String) {
         defaults.set(value, forKey: key)
         NotificationCenter.default.post(name: didChange, object: nil)

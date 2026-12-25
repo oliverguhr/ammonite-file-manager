@@ -8,7 +8,7 @@ interaction model of GNOME Nautilus. It exists for two reasons that Finder does 
 
 ## Status
 
-Version 0.1.0 is in development and not usable yet.
+Version 0.1.0 is in development. Try it on files that you have a backup of.
 
 | Milestone | State |
 |---|---|
@@ -16,22 +16,36 @@ Version 0.1.0 is in development and not usable yet.
 | 2. Browsing | done |
 | 3. Selection and icon view | done |
 | 4. File operations | done |
-| 5. Integration | open |
+| 5. Integration | done |
 | 6. Polish | open |
 
-What works today: browsing folders as a list or as icons, the editable path bar, identical selection
-in both views, sorting, filtering, hidden files, automatic refresh, and all file operations with
-progress, conflict dialog and undo. Files cannot be changed yet.
+What works today: everything in the feature list below. Still missing: restoring windows on the next
+launch, the German translation and the final checks with very large folders and files.
 [docs/PLAN.md](docs/PLAN.md) lists every step, [docs/TESTING.md](docs/TESTING.md) what has been
 verified and what has not.
 
 <!-- PLACEHOLDER: screenshots of the list view and the icon view go here -->
 
+## Features
+
+- **Path bar** that is always visible: click a segment to go there, or press ⌘L to edit the path as text
+  with completion.
+- **List view** with sortable columns and folders that expand in place, **icon view** with thumbnails.
+  View and sort order are remembered for every folder.
+- **Selection** with clicks, ⌘, ⇧, arrow keys and a rectangle, exactly the same in both views.
+- **File operations** with progress, remaining time and cancel: copy, move, rename, duplicate, new folder,
+  alias, compress and move to Trash. A dialog resolves name conflicts, and everything can be undone.
+- **Never deletes anything:** removed and replaced files go to the Trash.
+- **Quick Look, drag and drop, Open With, Share** and a clipboard shared with Finder.
+- **Sidebar** with favorites, standard folders and volumes; tabs and multiple windows.
+- **Filter** for the current folder, type-ahead and automatic refresh when files change.
+
 ## Keyboard shortcuts
 
 | Shortcut | Action |
 |---|---|
-| ⌘N | New window |
+| ⌘N / ⌘T | New window / new tab |
+| ⌘W / ⇧⌘W | Close the tab / all tabs |
 | ⌘[ / ⌘] | Back / forward |
 | ⌘↑ | Enclosing folder |
 | ⌘↓, ⌘O, double-click | Open |
@@ -39,6 +53,13 @@ verified and what has not.
 | ⌘L | Edit the path |
 | ⌘1 / ⌘2 | List view / icon view |
 | ⌘+ / ⌘- | Larger / smaller icons |
+| Space, ⌘Y | Quick Look |
+| ⌘I | Get Info |
+| ⌥⌘C | Copy the path |
+| ⌘R | Show in Finder |
+| ⌃⌘T | Add to or remove from the favorites |
+| ⌘E | Eject the volume |
+| ⌘, | Settings |
 | ⌘F | Filter the current folder; Escape removes the filter |
 | ⇧⌘. | Show or hide hidden files |
 | Return or F2 | Rename |

@@ -43,6 +43,11 @@ scripts/          Build, fixtures, UI tests, smoke test
 - `OperationCenter` runs the file operations of all windows and owns the undo history. It shows
   `ProgressPanel`, the conflict dialog and the error report. `BrowserWindowController` starts operations
   in `FileCommands.swift`; `FileClipboard` exchanges files with other apps.
+- `DropController` handles files dragged over a file view for both views; `DropRules` in the core decides
+  between copying and moving. `FileAreaController` is the source of drags.
+- `QuickLook.swift` and `ItemCommands.swift` extend `BrowserWindowController` with Quick Look, Open With,
+  Get Info, Share and the context menu. `InfoWindowController` and `SettingsWindowController` have
+  windows of their own.
 - `SidebarViewController` and `PathBar` report navigation requests through closures.
 - `Preferences` contains the settings of the whole app. UI tests use a separate, empty set.
 - `MainMenu` builds the menu bar. Commands travel along the responder chain.

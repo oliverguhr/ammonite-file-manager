@@ -26,6 +26,12 @@ final class FileClipboard {
         notify()
     }
 
+    func write(text: String) {
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        notify()
+    }
+
     var hasFiles: Bool {
         pasteboard.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
     }

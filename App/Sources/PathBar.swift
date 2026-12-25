@@ -152,8 +152,7 @@ final class PathBar: NSView, NSTextFieldDelegate {
     }
 
     @objc private func copyPath(_ sender: NSMenuItem) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(sender.representedObject as! String, forType: .string)
+        FileClipboard.shared.write(text: sender.representedObject as! String)
     }
 
     @objc private func openInTerminal(_ sender: NSMenuItem) {

@@ -99,3 +99,32 @@ Manual checklist:
    check that the destination contains nothing new.
 4. Paste a file into a folder that has one with the same name and try Replace, then ⌘Z.
 5. Start a large copy and press ⌘Q. The app asks before it quits.
+
+## Milestone 5: Integration
+
+- **Smoke test:** passed.
+- **Unit tests:** `DropRules`, `Favorites`, `ItemInfo` with sizes and cancelling, `Volume`.
+- **Verified by assertion (UI tests):** Quick Look opens with Space, ⌘Y and the menu and follows the
+  arrow keys; dropping files on folders in both views with and without modifier keys, spring loading,
+  dropping on favorites; every entry of the context menu in both views; the Open With menu; package
+  contents; tabs and windows; adding, ordering and removing favorites; ejecting a disk image; the info
+  window; the settings.
+- **Verified by visual review:** `Drop-files-in-both-views`, `Folders-spring-open`, `Tabs`,
+  `Favorites-and-sidebar`, `Info-window` (light and dark), `Settings-take-effect`. The review led to a
+  wider sidebar and to a shorter text for small sizes.
+- **Unverified:** drops in the tests are simulated, because real drags need the window server and an
+  unlocked screen. Therefore dragging out of the app, drags between Ammonite and Finder, promised files
+  and dragging a favorite out of the sidebar need a manual check. Closing Quick Look could not be
+  observed, because its animation does not end while the display sleeps. Opening files with another
+  app, changing the default app, sharing, Show in Finder and Open in Terminal are only checked for being
+  offered, because the tests do not start other apps.
+
+Manual checklist:
+
+1. Select a picture, press Space, move on with ↓ and close the panel with Space.
+2. Drag a file from Ammonite to Finder and back. Hold ⌥ to copy it.
+3. Drag a file onto a folder and wait. The folder opens and the file can be dropped inside of it.
+4. Drag an attachment from Mail into Ammonite.
+5. Drag a folder into the favorites, change the order and drag it out again.
+6. Right-click a text file and choose another app under Open With.
+7. Connect a USB drive. It appears in the sidebar and its button ejects it.
