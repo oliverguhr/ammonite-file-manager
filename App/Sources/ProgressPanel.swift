@@ -89,11 +89,11 @@ private final class ProgressRow: NSView {
         let label = NSTextField(labelWithString: title)
         label.lineBreakMode = .byTruncatingMiddle
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        label.setAccessibilityIdentifier("progress.title")
+        label.describe("progress.title")
         detail.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
         detail.textColor = .secondaryLabelColor
         detail.lineBreakMode = .byTruncatingTail
-        detail.setAccessibilityIdentifier("progress.detail")
+        detail.describe("progress.detail")
         bar.isIndeterminate = true
         bar.maxValue = 1
         bar.setAccessibilityLabel(title)
@@ -105,7 +105,7 @@ private final class ProgressRow: NSView {
         cancel.isBordered = false
         cancel.contentTintColor = .secondaryLabelColor
         cancel.toolTip = L("Cancel")
-        cancel.setAccessibilityIdentifier("progress.cancel")
+        cancel.describe("progress.cancel", label: L("Cancel"))
         for view in [label, bar, detail, cancel] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)

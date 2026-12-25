@@ -7,7 +7,7 @@ AmmoniteCore/     Logic without UI dependencies, covered by unit tests
 App/Sources/      The app: views and controllers, AppKit only
 App/UITests/      UI tests, compiled into debug builds
 App/Resources/    Localized strings
-scripts/          Build, fixtures, UI tests, smoke test
+scripts/          Build, fixtures, UI tests, snapshots, smoke test, check of the translation
 ```
 
 `Package.swift` in the root builds the executable, `scripts/build.sh` assembles and signs the bundle.
@@ -33,6 +33,8 @@ scripts/          Build, fixtures, UI tests, smoke test
 ## App
 
 - `AppDelegate` owns the browser windows. Every tab is a window with its own controller.
+- `Session` describes the open windows with their tabs and folders. `AppDelegate` saves it after changes
+  and restores it on launch.
 - `BrowserWindowController` connects the parts of one window and handles its menu commands.
 - `FileAreaController` shows the contents of one folder. It handles mouse and keyboard for every view
   that conforms to `FileView`, so that input is interpreted in one place only. Views translate
@@ -50,6 +52,8 @@ scripts/          Build, fixtures, UI tests, smoke test
   windows of their own.
 - `SidebarViewController` and `PathBar` report navigation requests through closures.
 - `Preferences` contains the settings of the whole app. UI tests use a separate, empty set.
+- `NSControl.describe` in `Accessibility.swift` sets accessibility identifiers and labels. Use it for every
+  control, because macOS presents the cell of a control, which does not inherit them.
 - `MainMenu` builds the menu bar. Commands travel along the responder chain.
 
 ## UI tests
@@ -58,3 +62,6 @@ scripts/          Build, fixtures, UI tests, smoke test
 the app, and `UIDriver` posts mouse and keyboard events to the event queue, finds views by their
 accessibility identifier and captures the windows. `TestApplication` makes the result independent of
 whether the app has the focus.
+
+`scripts/snapshot.sh` uses the same infrastructure with `--snapshot`: it draws the states listed in
+`UITestRunner.snapshots` in both appearances and in either language.

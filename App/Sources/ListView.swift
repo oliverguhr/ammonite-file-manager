@@ -236,7 +236,7 @@ private final class NameCell: NSTableCellView, FileCell {
         super.init(frame: .zero)
         textField = nameField
         imageView = iconView
-        iconView.setAccessibilityElement(false)
+        iconView.hideFromAccessibility()
         for view in [iconView, nameField] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)

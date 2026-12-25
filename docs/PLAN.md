@@ -49,7 +49,7 @@ when the build and the tests pass. `[x]` is done, `[ ]` is open.
 
 ## Milestone 6: Polish
 
-- [ ] 6.1 State restoration
+- [x] 6.1 State restoration
 - [ ] 6.2 Performance with 50,000 entries and a 10 GB copy
 - [ ] 6.3 Error and empty states, Full Disk Access
 - [ ] 6.4 Accessibility and hierarchy dump, review of all keyboard shortcuts

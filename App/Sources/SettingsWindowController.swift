@@ -18,8 +18,8 @@ final class SettingsWindowController: NSWindowController {
         window.title = L("Settings")
         window.isRestorable = false
         window.tabbingMode = .disallowed
-        foldersFirst.setAccessibilityIdentifier("settings.folders-first")
-        showHidden.setAccessibilityIdentifier("settings.show-hidden")
+        foldersFirst.describe("settings.folders-first")
+        showHidden.describe("settings.show-hidden")
 
         let hint = NSTextField(wrappingLabelWithString: L("Folders whose view you have changed keep their own settings."))
         hint.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
@@ -65,13 +65,13 @@ final class SettingsWindowController: NSWindowController {
     private static func popUp(_ titles: [String], _ identifier: String) -> NSPopUpButton {
         let button = NSPopUpButton()
         button.addItems(withTitles: titles)
-        button.setAccessibilityIdentifier(identifier)
+        button.describe(identifier)
         return button
     }
 
     private func label(_ text: String, for control: NSControl) -> NSTextField {
         let label = NSTextField(labelWithString: text)
-        control.setAccessibilityTitleUIElement(label)
+        control.describe(control.accessibilityIdentifier(), label: text.trimmingCharacters(in: [":"]))
         return label
     }
 

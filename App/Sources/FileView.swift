@@ -55,8 +55,7 @@ final class NameField: NSTextField, NSTextFieldDelegate {
         backgroundColor = .textBackgroundColor
         textColor = .textColor
         focusRingType = .exterior
-        setAccessibilityIdentifier("rename")
-        setAccessibilityLabel(L("Name"))
+        describe("rename", label: L("Name"))
         superview?.needsLayout = true
         window?.makeFirstResponder(self)
         let base = selectExtension ? originalName : (originalName as NSString).deletingPathExtension
@@ -72,7 +71,7 @@ final class NameField: NSTextField, NSTextFieldDelegate {
         isEditable = false
         drawsBackground = false
         textColor = .labelColor
-        setAccessibilityIdentifier(nil)
+        describe(nil)
         stringValue = originalName
         superview?.needsLayout = true
         completion(name == originalName ? nil : name, byKeyboard)

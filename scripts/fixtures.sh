@@ -64,17 +64,16 @@ copy() {
 }
 
 remove() {
-    local volume base
+    local volume base device
     volume=$(dirname "$1")
     base=$(dirname "$volume")
     [[ $(basename "$base") == ammonite-fixture.* ]] || { echo "Not a fixture: $1" >&2; exit 1; }
     hdiutil detach -quiet -force "$volume"
-    # The test for ejecting a volume brings its own image.
-    if [[ -d "$base/mounted" ]]; then
-        hdiutil detach -quiet -force "$base/mounted" 2> /dev/null || true
-        rmdir "$base/mounted"
-    fi
-    rm -f "$base/image.sparseimage" "$base/eject.dmg"
+    # Some tests attach a second image. It can still be attached after its volume was ejected.
+    device=$(hdiutil info | awk -v image="$base/second." 'index($0, image) { found = 1 } found && /^\/dev\/disk/ { print $1; exit }')
+    [[ -z "$device" ]] || hdiutil detach -quiet -force "$device" || true
+    [[ ! -d "$base/second" ]] || rmdir "$base/second"
+    rm -f "$base/image.sparseimage" "$base/second.sparseimage"
     rmdir "$volume" "$base"
 }
 

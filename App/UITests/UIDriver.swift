@@ -30,9 +30,11 @@ final class UIDriver {
     var window: NSWindow { browser.window! }
 
     /// Closes all windows and opens a single one on the fixture tree.
-    func reset() async throws {
-        NSApp.appearance = NSAppearance(named: .aqua)
+    func reset(_ appearance: NSAppearance.Name = .aqua) async throws {
+        NSApp.appearance = NSAppearance(named: appearance)
         await OperationCenter.shared.cancelAll()
+        // Tabs in the background are not visible.
+        for browser in delegate.windowControllers { browser.window?.close() }
         for window in NSApp.windows where window.isVisible && !(window is NSPanel) { window.close() }
         delegate.openWindow(at: tree)
         try await wait("the window is key") { self.window.isKeyWindow }
@@ -262,50 +264,59 @@ final class UIDriver {
         stepNumber += 1
         let name = "\(test)-\(String(format: "%02d", stepNumber))-\(step).png"
         let url = URL(filePath: output).appending(path: name.replacing(" ", with: "-"))
-        let captured = try? await Self.capture(target)
-        let image: NSBitmapImageRep
-        if let captured, target.occlusionState.contains(.visible) {
-            image = NSBitmapImageRep(cgImage: captured)
-        } else {
-            image = Self.addSidebar(of: target, to: captured.map(NSBitmapImageRep.init) ?? Self.draw(target.contentView!.superview!))
-        }
+        // While the screen is locked or asleep, macOS captures windows without their translucent parts.
+        let isOnScreen = target.occlusionState.contains(.visible) && LaunchOptions.current.snapshotOutput == nil
+        let captured = isOnScreen ? try? await Self.capture(target) : nil
+        let image = captured.map(NSBitmapImageRep.init) ?? Self.draw(target)
         try? image.representation(using: .png, properties: [:])?.write(to: url)
     }
 
-    /// While the screen is locked, windows are captured without their translucent sidebar, and while
-    /// the display sleeps only AppKit can draw them, also without it. This adds the sidebar.
-    private static func addSidebar(of window: NSWindow, to capture: NSBitmapImageRep) -> NSBitmapImageRep {
-        let image = window.contentView!.superview!.bitmapImageRepForCachingDisplay(in: NSRect(origin: .zero, size: window.frame.size))!
+    /// Lets AppKit draw a window without a screen. The materials of macOS come out white then, so
+    /// everything translucent is drawn on the background color of the window instead.
+    private static func draw(_ window: NSWindow) -> NSBitmapImageRep {
+        let view = window.contentView!.superview!
+        let image = bitmap(view.bounds.size)
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
-        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: image)
-        // Dialogs have a translucent background as well.
+        let context = NSGraphicsContext(bitmapImageRep: image)!
+        NSGraphicsContext.current = context
         window.effectiveAppearance.performAsCurrentDrawingAppearance {
             NSColor.windowBackgroundColor.setFill()
-            NSRect(origin: .zero, size: window.frame.size).fill()
-        }
-        capture.draw(in: NSRect(origin: .zero, size: window.frame.size))
-        guard let sidebar = (window.windowController as? BrowserWindowController)?.sidebar.view as? NSScrollView,
-              let list = sidebar.documentView as? NSOutlineView, sidebar.visibleRect.width > 0 else { return image }
-        let area = sidebar.convert(sidebar.bounds, to: nil)
-        window.effectiveAppearance.performAsCurrentDrawingAppearance {
-            NSColor.windowBackgroundColor.setFill()
-            // The window buttons and the toolbar above the list are part of the capture.
-            NSRect(x: 0, y: 0, width: area.width, height: window.contentLayoutRect.maxY).fill()
-            list.enumerateAvailableRowViews { row, _ in draw(row).draw(in: row.convert(row.bounds, to: nil)) }
+            view.bounds.fill()
+            guard let sidebar = (window.windowController as? BrowserWindowController)?.sidebar.view as? NSScrollView,
+                  let list = sidebar.documentView as? NSOutlineView else {
+                return view.displayIgnoringOpacity(view.bounds, in: context)
+            }
+            // The toolbar needs the other way of drawing, and the sidebar is added row by row.
+            var pane: NSView = sidebar
+            while let parent = pane.superview, !(parent is NSSplitView) { pane = parent }
+            pane.alphaValue = 0
+            let rest = bitmap(view.bounds.size)
+            view.cacheDisplay(in: view.bounds, to: rest)
+            pane.alphaValue = 1
+            rest.draw(in: view.bounds)
+            list.enumerateAvailableRowViews { row, _ in
+                guard let cell = row.view(atColumn: 0) as? NSView else { return }
+                let content = bitmap(cell.bounds.size)
+                NSGraphicsContext.saveGraphicsState()
+                NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: content)
+                // The highlight of a selected row is translucent, too.
+                (row.isSelected ? NSColor.unemphasizedSelectedContentBackgroundColor : .windowBackgroundColor).setFill()
+                cell.bounds.fill()
+                cell.displayIgnoringOpacity(cell.bounds, in: NSGraphicsContext.current!)
+                NSGraphicsContext.restoreGraphicsState()
+                content.draw(in: cell.convert(cell.bounds, to: nil))
+            }
         }
         return image
     }
 
-    private static func draw(_ view: NSView) -> NSBitmapImageRep {
-        // With an alpha channel, so that translucent views do not get a white background.
+    private static func bitmap(_ size: NSSize) -> NSBitmapImageRep {
         let image = NSBitmapImageRep(
-            bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width * 2), pixelsHigh: Int(view.bounds.height * 2),
-            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-            bytesPerRow: 0, bitsPerPixel: 0
+            bitmapDataPlanes: nil, pixelsWide: Int(size.width * 2), pixelsHigh: Int(size.height * 2), bitsPerSample: 8,
+            samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
         )!
-        image.size = view.bounds.size
-        view.cacheDisplay(in: view.bounds, to: image)
+        image.size = size
         return image
     }
 

@@ -1,9 +1,9 @@
 import AppKit
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     static var shared: AppDelegate { NSApp.delegate as! AppDelegate }
 
-    private var windowControllers: Set<BrowserWindowController> = []
+    private(set) var windowControllers: Set<BrowserWindowController> = []
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
@@ -11,11 +11,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        openWindow(at: LaunchOptions.current.folder ?? NSHomeDirectory())
+        if let folder = LaunchOptions.current.folder {
+            openWindow(at: folder)
+        } else if !restore(.saved) {
+            openWindow(at: NSHomeDirectory())
+        }
         NSApp.activate()
         #if DEBUG
         let options = LaunchOptions.current
-        if let folder = options.folder, let output = options.uiTestOutput {
+        if let folder = options.folder, let output = options.uiTestOutput ?? options.snapshotOutput {
             UITestRunner.run(tree: folder, output: output, filter: options.uiTestFilter)
         }
         #endif
@@ -63,10 +67,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return controller
     }
 
-    private func makeWindow(at path: String) -> BrowserWindowController {
+    func makeWindow(at path: String) -> BrowserWindowController {
         let controller = BrowserWindowController(path: path)
         windowControllers.insert(controller)
-        controller.onClose = { [weak self] in self?.windowControllers.remove($0) }
+        controller.onClose = { [weak self] in
+            self?.windowControllers.remove($0)
+            self?.sessionChanged()
+        }
         return controller
     }
 
@@ -86,6 +93,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.addTabbedWindow(tab.window!, ordered: .above)
         tab.window?.makeKeyAndOrderFront(nil)
         tab.focusFileView()
+    }
+
+    @objc func cancelOperations(_ sender: Any?) {
+        Task { await OperationCenter.shared.cancelAll() }
+    }
+
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        item.action != #selector(cancelOperations) || OperationCenter.shared.isBusy
     }
 
     @objc func showSettings(_ sender: Any?) { SettingsWindowController.shared.showWindow(nil) }

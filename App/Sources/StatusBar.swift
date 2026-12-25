@@ -15,15 +15,14 @@ final class StatusBar: NSView {
         label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         label.textColor = .secondaryLabelColor
         label.lineBreakMode = .byTruncatingTail
-        label.setAccessibilityIdentifier("status")
+        label.describe("status")
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.isDisplayedWhenStopped = false
         spinner.setAccessibilityLabel(L("Loading"))
         slider.controlSize = .small
         slider.isHidden = true
-        slider.setAccessibilityLabel(L("Icon Size"))
-        slider.setAccessibilityIdentifier("icon-size")
+        slider.describe("icon-size", label: L("Icon Size"))
         let separator = NSBox()
         separator.boxType = .separator
         for view in [separator, label, spinner, slider] {

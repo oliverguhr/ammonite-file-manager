@@ -58,6 +58,8 @@ enum MainMenu {
         menu.addItem(.separator())
         menu.add(L("Move to Trash"), #selector(BrowserWindowController.moveToTrash(_:)), Key.backspace)
         menu.addItem(.separator())
+        menu.add(L("Cancel File Operations"), #selector(AppDelegate.cancelOperations(_:)), ".")
+        menu.addItem(.separator())
         menu.add(L("Add to Favorites"), #selector(BrowserWindowController.toggleFavorite(_:)), "t", [.command, .control])
         menu.add(L("Eject"), #selector(BrowserWindowController.ejectVolume(_:)), "e")
         menu.addItem(.separator())

@@ -50,12 +50,12 @@ final class InfoWindowController: NSWindowController, NSWindowDelegate {
         let icon = NSImageView()
         icon.image = paths.count == 1 ? NSWorkspace.shared.icon(forFile: paths[0])
             : NSImage(named: NSImage.multipleDocumentsName)
-        icon.setAccessibilityElement(false)
+        icon.hideFromAccessibility()
         let name = NSTextField(wrappingLabelWithString: paths.count == 1 ? paths[0].lastComponent : L("%lld items", paths.count))
         name.font = .systemFont(ofSize: 15, weight: .semibold)
         name.maximumNumberOfLines = 3
         name.lineBreakMode = .byTruncatingMiddle
-        name.setAccessibilityIdentifier("info.name")
+        name.describe("info.name")
         let header = NSStackView(views: [icon, name])
         header.spacing = 12
 
@@ -110,7 +110,7 @@ final class InfoWindowController: NSWindowController, NSWindowDelegate {
     private func add(_ label: String, _ field: NSTextField) {
         let title = NSTextField(labelWithString: label + ":")
         title.textColor = .secondaryLabelColor
-        field.setAccessibilityLabel(label)
+        field.describe(field.accessibilityIdentifier(), label: label)
         grid.addRow(with: [title, field]).rowAlignment = .firstBaseline
     }
 
@@ -120,7 +120,7 @@ final class InfoWindowController: NSWindowController, NSWindowDelegate {
         field.isSelectable = true
         field.lineBreakMode = .byCharWrapping
         field.preferredMaxLayoutWidth = 260
-        field.setAccessibilityIdentifier(identifier)
+        field.describe(identifier)
         return field
     }
 }

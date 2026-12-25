@@ -54,6 +54,7 @@ extension UITestRunner {
                     try await ui.wait("moved") { FileManager.default.fileExists(atPath: folder + "/target/" + name) }
                     try ui.expect(ui.find("drop-highlight") == nil, "the highlight disappears")
                 }
+                try await ui.wait("the view is up to date") { ui.names == ["target", "c.txt"] }
                 try ui.expectEqual(area.draggingItems(in: area.fileView, start: .zero).count, 0)
                 try await ui.key("a", .command)
                 let items = area.draggingItems(in: area.fileView, start: .zero)
@@ -119,6 +120,7 @@ extension UITestRunner {
                 try await ui.wait("another window") {
                     NSApp.orderedWindows.count { $0.isVisible && $0.windowController is BrowserWindowController } == 2
                 }
+                try ui.expect(ui.window !== first && ui.window.tabGroup?.windows.contains(first) != true, "it is not a tab")
             },
             Test(name: "Favorites and sidebar") { ui in
                 for name in ["Alpha", "Beta"] {
@@ -156,12 +158,7 @@ extension UITestRunner {
             },
             Test(name: "Volumes can be ejected") { ui in
                 _ = try await ui.element("sidebar./")
-                // Next to the disk image of the fixture, because images cannot be nested.
-                let base = (ui.volume as NSString).deletingLastPathComponent
-                let (image, mount) = (base + "/eject.dmg", base + "/mounted")
-                try FileManager.default.createDirectory(atPath: mount, withIntermediateDirectories: true)
-                try await ui.run("/usr/bin/hdiutil", "create", "-quiet", "-size", "10m", "-fs", "HFS+", "-volname", "Ejectable", image)
-                try await ui.run("/usr/bin/hdiutil", "attach", "-quiet", "-nobrowse", "-mountpoint", mount, image)
+                let mount = try await ui.attachSecondVolume("Ejectable", size: "10m", format: "HFS+")
                 ui.browser.navigate(to: mount)
                 try await ui.waitForFolder(mount)
                 try ui.expect(try ui.menuItem(["File", "Eject “Ejectable”"]).isEnabled, "the volume can be ejected")
@@ -234,7 +231,17 @@ extension UIDriver {
         contextMenu(at: center(of: try await element(identifier)))
     }
 
-    fileprivate func run(_ tool: String, _ arguments: String...) async throws {
+    /// Attaches a disk image next to the one of the fixture, because images cannot be nested.
+    /// scripts/fixtures.sh removes it again.
+    func attachSecondVolume(_ name: String, size: String, format: String) async throws -> String {
+        let mount = (volume as NSString).deletingLastPathComponent + "/second"
+        try FileManager.default.createDirectory(atPath: mount, withIntermediateDirectories: true)
+        try await run("/usr/bin/hdiutil", "create", "-quiet", "-size", size, "-type", "SPARSE", "-fs", format, "-volname", name, mount)
+        try await run("/usr/bin/hdiutil", "attach", "-quiet", "-nobrowse", "-mountpoint", mount, mount + ".sparseimage")
+        return mount
+    }
+
+    func run(_ tool: String, _ arguments: String...) async throws {
         let process = Process()
         process.executableURL = URL(filePath: tool)
         process.arguments = arguments

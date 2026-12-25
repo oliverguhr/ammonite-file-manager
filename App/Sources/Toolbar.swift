@@ -67,8 +67,7 @@ extension BrowserWindowController: NSToolbarDelegate, NSToolbarItemValidation {
         item.preferredWidthForSearchField = 180
         item.searchField.placeholderString = L("Filter")
         item.searchField.delegate = self
-        item.searchField.setAccessibilityLabel(L("Filter this folder"))
-        item.searchField.setAccessibilityIdentifier("filter")
+        item.searchField.describe("filter", label: L("Filter this folder"))
         return item
     }
 

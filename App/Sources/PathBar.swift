@@ -35,8 +35,7 @@ final class PathBar: NSView, NSTextFieldDelegate {
 
         ellipsis.isBordered = false
         (ellipsis.cell as? NSPopUpButtonCell)?.arrowPosition = .noArrow
-        ellipsis.setAccessibilityLabel(L("Hidden path segments"))
-        ellipsis.setAccessibilityIdentifier("pathbar.ellipsis")
+        ellipsis.describe("pathbar.ellipsis", label: L("Hidden path segments"))
         addSubview(ellipsis)
 
         field.isHidden = true
@@ -44,14 +43,13 @@ final class PathBar: NSView, NSTextFieldDelegate {
         field.lineBreakMode = .byTruncatingHead
         field.cell?.isScrollable = true
         field.bezelStyle = .roundedBezel
-        field.setAccessibilityLabel(L("Path"))
-        field.setAccessibilityIdentifier("pathbar.field")
+        field.describe("pathbar.field", label: L("Path"))
         addSubview(field)
 
         invalidLabel.isHidden = true
         invalidLabel.textColor = .systemRed
         invalidLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        invalidLabel.setAccessibilityIdentifier("pathbar.invalid")
+        invalidLabel.describe("pathbar.invalid")
         addSubview(invalidLabel)
     }
 
@@ -73,7 +71,7 @@ final class PathBar: NSView, NSTextFieldDelegate {
         separators = all.dropFirst().map { _ in
             let image = NSImageView(image: NSImage(systemSymbolName: "chevron.compact.forward", accessibilityDescription: nil)!)
             image.contentTintColor = .tertiaryLabelColor
-            image.setAccessibilityElement(false)
+            image.hideFromAccessibility()
             return image
         }
         (segments + separators as [NSView]).forEach { addSubview($0) }
@@ -251,8 +249,7 @@ private final class SegmentButton: NSButton {
         showsBorderOnlyWhileMouseInside = true
         lineBreakMode = .byTruncatingMiddle
         toolTip = segment.path
-        setAccessibilityLabel(segment.name)
-        setAccessibilityIdentifier("pathbar.segment." + segment.path)
+        describe("pathbar.segment." + segment.path, label: segment.name)
     }
 
     @available(*, unavailable)

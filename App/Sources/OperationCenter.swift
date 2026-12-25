@@ -103,13 +103,13 @@ final class OperationCenter {
         ]
         for (title, choice, identifier) in choices {
             let button = alert.addButton(withTitle: title)
-            button.setAccessibilityIdentifier("conflict." + identifier)
+            button.describe("conflict." + identifier)
             button.hasDestructiveAction = choice == .replace
             if choice == .cancel { button.keyEquivalent = "\u{1B}" }
         }
         alert.showsSuppressionButton = conflict.hasMore
         alert.suppressionButton?.title = L("Apply to all further conflicts")
-        alert.suppressionButton?.setAccessibilityIdentifier("conflict.apply-to-all")
+        alert.suppressionButton?.describe("conflict.apply-to-all")
 
         questions.insert(alert.window)
         defer { questions.remove(alert.window) }
@@ -136,7 +136,7 @@ final class OperationCenter {
             let rest = failures.count - shown.count
             alert.informativeText = (shown + (rest > 0 ? [L("… and %lld more", rest)] : [])).joined(separator: "\n")
         }
-        alert.addButton(withTitle: L("OK")).setAccessibilityIdentifier("error.ok")
+        alert.addButton(withTitle: L("OK")).describe("error.ok")
         alert.beginSheetModal(for: dialogParent(window))
     }
 }

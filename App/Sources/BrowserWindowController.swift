@@ -30,7 +30,6 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         super.init(window: window)
         window.minSize = NSSize(width: 560, height: 320)
         window.isRestorable = false
-        window.tabbingMode = .preferred
         window.tabbingIdentifier = "browser"
         window.delegate = self
         window.contentViewController = makeSplitView()
@@ -71,6 +70,10 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         onClose?(self)
     }
 
+    func windowDidMove(_ notification: Notification) { AppDelegate.shared.sessionChanged() }
+
+    func windowDidEndLiveResize(_ notification: Notification) { AppDelegate.shared.sessionChanged() }
+
     /// The plus button in the tab bar.
     override func newWindowForTab(_ sender: Any?) { AppDelegate.shared.newTab(sender) }
 
@@ -107,6 +110,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         showViewSettings()
         focusFileView()
         updateFreeSpace()
+        AppDelegate.shared.sessionChanged()
     }
 
     func focusFileView() {

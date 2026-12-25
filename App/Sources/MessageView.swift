@@ -15,12 +15,12 @@ final class MessageView: NSStackView {
         spacing = 8
         title.font = .systemFont(ofSize: 17, weight: .semibold)
         title.textColor = .secondaryLabelColor
-        title.setAccessibilityIdentifier("message")
+        title.describe("message")
         detail.textColor = .secondaryLabelColor
         detail.alignment = .center
         detail.preferredMaxLayoutWidth = 420
         detail.isSelectable = false
-        button.setAccessibilityIdentifier("message.privacy-settings")
+        button.describe("message.privacy-settings")
         for view in [title, detail, button] { addArrangedSubview(view) }
     }
 

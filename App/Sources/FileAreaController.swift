@@ -23,7 +23,7 @@ final class FileAreaController: NSViewController {
 
     private let listScrollView = NSScrollView()
     private let iconScrollView = NSScrollView()
-    private let message = MessageView()
+    let message = MessageView()
     private var watcher: FolderWatcher?
     private var pendingSelection: [FileEntry.ID] = []
     private var typed = TypeAhead()

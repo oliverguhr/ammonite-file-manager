@@ -7,13 +7,17 @@ import Synchronization
 enum UITestRunner {
     struct Test {
         let name: String
+        var timeout = 40
         let body: (UIDriver) async throws -> Void
     }
 
     static var tests: [Test] {
         scaffoldTests + browsingTests + pathBarTests + viewTests + selectionTests + operationTests
-            + integrationTests
+            + integrationTests + polishTests
     }
+
+    /// Runs only when it is asked for by name, because it writes 10 GB to the disk.
+    static var expensiveTests: [Test] { [largeCopyTest] }
 
     /// Quits when the main thread is blocked, which no test could report itself.
     nonisolated private static let watchdog = Mutex<(test: String, deadline: ContinuousClock.Instant)?>(nil)
@@ -47,12 +51,14 @@ enum UITestRunner {
         Task {
             var failed = 0
             let part = LaunchOptions.current.uiTestPart
-            let selected = tests.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }
+            let isSnapshot = LaunchOptions.current.snapshotOutput != nil
+            let selected = (isSnapshot ? snapshots : filter.isEmpty ? tests : tests + expensiveTests)
+                .filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }
                 .enumerated().filter { $0.offset % part.count == part.index }.map(\.element)
             let clock = ContinuousClock()
             for test in selected {
                 let driver = UIDriver(test: test.name, tree: tree, output: output)
-                watchdog.withLock { $0 = (test.name, .now + .seconds(40)) }
+                watchdog.withLock { $0 = (test.name, .now + .seconds(test.timeout)) }
                 var result = "passed"
                 let duration = await clock.measure {
                     do {

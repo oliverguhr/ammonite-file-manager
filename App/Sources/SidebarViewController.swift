@@ -28,7 +28,7 @@ final class SidebarViewController: NSViewController {
         }
     }
 
-    private let outline = NSOutlineView()
+    private let outline = SidebarList()
     private let favorites = Item(.section, title: L("Favorites"))
     private let places = Item(.section, title: L("Places"))
     private let volumes = Item(.section, title: L("Volumes"))
@@ -50,7 +50,7 @@ final class SidebarViewController: NSViewController {
         outline.dataSource = self
         outline.delegate = self
         outline.target = self
-        outline.action = #selector(openClickedRow)
+        outline.action = #selector(openRow)
         outline.registerForDraggedTypes(droppableTypes + [Self.favoriteType])
         outline.menu = NSMenu()
         outline.menu?.delegate = self
@@ -119,8 +119,10 @@ final class SidebarViewController: NSViewController {
         outline.selectRowIndexes(row.map { [$0] } ?? [], byExtendingSelection: false)
     }
 
-    @objc private func openClickedRow() {
-        if let path = item(atRow: outline.clickedRow)?.path { onOpen?(path) }
+    /// Called for a click and for Return.
+    @objc private func openRow() {
+        let row = outline.clickedRow >= 0 ? outline.clickedRow : outline.selectedRow
+        if let path = item(atRow: row)?.path { onOpen?(path) }
     }
 
     @objc fileprivate func ejectRow(_ sender: NSButton) {
@@ -252,6 +254,12 @@ extension SidebarViewController: NSOutlineViewDelegate {
     }
 }
 
+private final class SidebarList: NSOutlineView {
+    override func keyDown(with event: NSEvent) {
+        if event.specialKey == .carriageReturn || event.specialKey == .enter { sendAction(action, to: target) } else { super.keyDown(with: event) }
+    }
+}
+
 /// Icon, name and, for volumes, the eject button.
 private final class SidebarCell: NSTableCellView {
     init(_ item: SidebarViewController.Item, target: SidebarViewController) {
@@ -260,7 +268,8 @@ private final class SidebarCell: NSTableCellView {
         label.lineBreakMode = .byTruncatingTail
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)
-        textField = label
+        // The list sets the font and the color of this field.
+        if item.kind != .hint { textField = label }
         var constraints = [label.centerYAnchor.constraint(equalTo: centerYAnchor)]
         var trailing = trailingAnchor
         if case .volume(let volume) = item.kind, volume.isEjectable {
@@ -272,7 +281,7 @@ private final class SidebarCell: NSTableCellView {
             button.isBordered = false
             button.controlSize = .small
             button.toolTip = title
-            button.setAccessibilityIdentifier("sidebar.eject." + volume.path)
+            button.describe("sidebar.eject." + volume.path, label: title)
             button.translatesAutoresizingMaskIntoConstraints = false
             addSubview(button)
             constraints += [
@@ -285,6 +294,7 @@ private final class SidebarCell: NSTableCellView {
         constraints.append(label.trailingAnchor.constraint(equalTo: trailing, constant: -4))
         if let path = item.path {
             let icon = NSImageView(image: NSImage(systemSymbolName: item.symbol, accessibilityDescription: nil) ?? NSImage())
+            icon.hideFromAccessibility()
             icon.translatesAutoresizingMaskIntoConstraints = false
             addSubview(icon)
             imageView = icon
@@ -299,7 +309,10 @@ private final class SidebarCell: NSTableCellView {
             setAccessibilityIdentifier((item.kind == .favorite ? "favorite." : "sidebar.") + path)
         } else {
             constraints.append(label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2))
-            if item.kind == .hint { label.textColor = .tertiaryLabelColor }
+            if item.kind == .hint {
+                label.textColor = .secondaryLabelColor
+                label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+            }
         }
         NSLayoutConstraint.activate(constraints)
     }

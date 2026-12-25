@@ -281,6 +281,7 @@ private final class IconCell: NSView, FileCell {
             box.borderWidth = 0
             box.cornerRadius = 6
             box.isHidden = true
+            box.setAccessibilityElement(false)
         }
         nameField.alignment = .center
         nameField.maximumNumberOfLines = 2
@@ -289,7 +290,7 @@ private final class IconCell: NSView, FileCell {
         nameField.lineBreakMode = .byWordWrapping
         nameField.font = .systemFont(ofSize: 12)
         iconView.imageScaling = .scaleProportionallyUpOrDown
-        iconView.setAccessibilityElement(false)
+        iconView.hideFromAccessibility()
         for view in [iconBackground, nameBackground, iconView, nameField] { addSubview(view) }
         setAccessibilityElement(true)
         setAccessibilityRole(.cell)
