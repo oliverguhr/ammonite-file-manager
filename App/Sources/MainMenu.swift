@@ -1,0 +1,73 @@
+import AppKit
+
+/// Builds the menu bar. Actions travel along the responder chain.
+enum MainMenu {
+    static func make() -> NSMenu {
+        let menu = NSMenu()
+        for submenu in [appMenu(), fileMenu(), editMenu(), windowMenu()] {
+            let item = NSMenuItem(title: submenu.title, action: nil, keyEquivalent: "")
+            item.submenu = submenu
+            menu.addItem(item)
+        }
+        return menu
+    }
+
+    private static func appMenu() -> NSMenu {
+        let menu = NSMenu(title: "Ammonite")
+        menu.add(L("About Ammonite"), #selector(NSApplication.orderFrontStandardAboutPanel(_:)))
+        menu.addItem(.separator())
+        let services = NSMenuItem(title: L("Services"), action: nil, keyEquivalent: "")
+        services.submenu = NSMenu(title: L("Services"))
+        NSApp.servicesMenu = services.submenu
+        menu.addItem(services)
+        menu.addItem(.separator())
+        menu.add(L("Hide Ammonite"), #selector(NSApplication.hide(_:)), "h")
+        menu.add(L("Hide Others"), #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option])
+        menu.add(L("Show All"), #selector(NSApplication.unhideAllApplications(_:)))
+        menu.addItem(.separator())
+        menu.add(L("Quit Ammonite"), #selector(NSApplication.terminate(_:)), "q")
+        return menu
+    }
+
+    private static func fileMenu() -> NSMenu {
+        let menu = NSMenu(title: L("File"))
+        menu.add(L("New Window"), #selector(AppDelegate.newWindow(_:)), "n")
+        menu.addItem(.separator())
+        menu.add(L("Close"), #selector(NSWindow.performClose(_:)), "w")
+        return menu
+    }
+
+    private static func editMenu() -> NSMenu {
+        let menu = NSMenu(title: L("Edit"))
+        menu.add(L("Undo"), Selector(("undo:")), "z")
+        menu.add(L("Redo"), Selector(("redo:")), "z", [.command, .shift])
+        menu.addItem(.separator())
+        menu.add(L("Cut"), #selector(NSText.cut(_:)), "x")
+        menu.add(L("Copy"), #selector(NSText.copy(_:)), "c")
+        menu.add(L("Paste"), #selector(NSText.paste(_:)), "v")
+        menu.add(L("Select All"), #selector(NSResponder.selectAll(_:)), "a")
+        return menu
+    }
+
+    private static func windowMenu() -> NSMenu {
+        let menu = NSMenu(title: L("Window"))
+        menu.add(L("Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m")
+        menu.add(L("Zoom"), #selector(NSWindow.performZoom(_:)))
+        menu.addItem(.separator())
+        menu.add(L("Bring All to Front"), #selector(NSApplication.arrangeInFront(_:)))
+        NSApp.windowsMenu = menu
+        return menu
+    }
+}
+
+extension NSMenu {
+    @discardableResult
+    func add(
+        _ title: String, _ action: Selector?, _ key: String = "",
+        _ modifiers: NSEvent.ModifierFlags = .command
+    ) -> NSMenuItem {
+        let item = addItem(withTitle: title, action: action, keyEquivalent: key)
+        item.keyEquivalentModifierMask = modifiers
+        return item
+    }
+}
