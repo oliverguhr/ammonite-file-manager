@@ -1,0 +1,78 @@
+# Ammonite
+
+Ammonite is a single-pane file manager for macOS. It feels like a native Mac app and follows the
+interaction model of GNOME Nautilus. It exists for two reasons that Finder does not satisfy:
+
+1. The path of the current folder is visible at all times and can be edited directly.
+2. Selection with mouse and keyboard behaves identically in every view.
+
+## Status
+
+Version 0.1.0 is in development and not usable yet.
+
+| Milestone | State |
+|---|---|
+| 1. Scaffold | done |
+| 2. Browsing | open |
+| 3. Selection and icon view | open |
+| 4. File operations | open |
+| 5. Integration | open |
+| 6. Polish | open |
+
+What works today: a window with a sidebar and a clickable path bar.
+[docs/PLAN.md](docs/PLAN.md) lists every step, [docs/TESTING.md](docs/TESTING.md) what has been
+verified and what has not.
+
+<!-- PLACEHOLDER: screenshots of the list view and the icon view go here -->
+
+## Requirements
+
+- macOS 27 or later
+- Swift 6.2 or later, from Xcode 27 or the Command Line Tools (`xcode-select --install`)
+
+## Build and run
+
+```sh
+scripts/build.sh                    # builds build/Ammonite.app
+open build/Ammonite.app
+```
+
+`build/Ammonite.app/Contents/MacOS/Ammonite --open <folder>` opens a single window on a folder and
+skips state restoration.
+
+## Tests
+
+```sh
+swift test --package-path AmmoniteCore    # unit tests
+scripts/ui-test.sh                        # UI tests on a temporary fixture tree
+scripts/smoke-test.sh                     # launches the built app for ten seconds
+```
+
+The UI tests run locally before a release and are not part of CI.
+
+## Permissions
+
+Ammonite is not sandboxed, because a sandboxed app can only reach folders that the user picks one by
+one in an open panel, which defeats the purpose of a file manager. macOS still protects some folders,
+such as Desktop, Documents, Downloads, other apps' data and the Trash, and asks for access when
+Ammonite opens them for the first time. To grant access to everything at once, add Ammonite under
+System Settings > Privacy & Security > Full Disk Access.
+
+Builds are signed ad hoc. macOS ties permissions to the signature, so it may ask again after a
+rebuild. There are no notarized downloads: build from source, or approve a build you received from
+someone else under System Settings > Privacy & Security.
+
+## Scope
+
+Ammonite deliberately has no dual-pane layout, no remote protocols, no column view, no system-wide
+search and no command that deletes files permanently. The full list is in section 2 of the
+[specification](SPEC.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). The code is explained in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## License
+
+[MIT](LICENSE)

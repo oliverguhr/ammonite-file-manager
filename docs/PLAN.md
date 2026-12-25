@@ -10,7 +10,7 @@ when the build and the tests pass. `[x]` is done, `[ ]` is open.
 - [x] 1.3 `AmmoniteCore` package with a test target
 - [x] 1.4 App target, bundle script, window with sidebar and path bar, main menu
 - [x] 1.5 Fixture script, UI test runner, smoke test
-- [ ] 1.6 Repository files: README, license, contributing guide, changelog, CI, architecture
+- [x] 1.6 Repository files: README, license, contributing guide, changelog, CI, architecture
 
 ## Milestone 2: Browsing
 
