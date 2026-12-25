@@ -6,8 +6,8 @@ when the build and the tests pass. `[x]` is done, `[ ]` is open.
 ## Milestone 1: Scaffold
 
 - [x] 1.1 Repository: `SPEC.md`, `.gitignore`
-- [ ] 1.2 Plan and decision log
-- [ ] 1.3 `AmmoniteCore` package with a test target
+- [x] 1.2 Plan and decision log
+- [x] 1.3 `AmmoniteCore` package with a test target
 - [ ] 1.4 App target, bundle script, window with sidebar and path bar, main menu
 - [ ] 1.5 Fixture script, UI test runner, smoke test
 - [ ] 1.6 Repository files: README, license, contributing guide, changelog, CI, architecture
