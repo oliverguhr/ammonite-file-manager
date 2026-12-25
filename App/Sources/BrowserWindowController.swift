@@ -13,6 +13,11 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     var path: String { history.current }
 
     private var freeSpace = ""
+    private let fieldEditor: FieldEditor = {
+        let editor = FieldEditor()
+        editor.isFieldEditor = true
+        return editor
+    }()
     private(set) var filter = ""
 
     init(path: String) {
@@ -38,6 +43,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         area.onOpen = { [weak self] in self?.open($0) }
         area.onSort = { [weak self] in self?.sort(by: $0, ascending: $1) }
         area.onChange = { [weak self] in self?.updateStatus() }
+        area.onRename = { [weak self] in self?.rename($0, to: $1) }
         statusBar.slider.target = self
         statusBar.slider.action = #selector(iconSizeChanged)
         NotificationCenter.default.addObserver(
@@ -51,6 +57,12 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
 
     func windowWillClose(_ notification: Notification) {
         onClose?(self)
+    }
+
+    func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? { OperationCenter.shared.undoManager }
+
+    func windowWillReturnFieldEditor(_ sender: NSWindow, to client: Any?) -> Any? {
+        client is NSTextField ? fieldEditor : nil
     }
 
     // MARK: Navigation
@@ -140,8 +152,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
             if entry.isSymbolicLink {
                 // The path keeps the name of the link, as in a shell.
                 target = entry.url
-            } else if (try? entry.url.resourceValues(forKeys: [.isAliasFileKey]))?.isAliasFile == true,
-                      let resolved = try? URL(resolvingAliasFileAt: entry.url) {
+            } else if entry.isAlias, let resolved = try? URL(resolvingAliasFileAt: entry.url) {
                 target = resolved
             } else {
                 return nil
@@ -285,6 +296,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     func isEnabled(_ action: Selector?) -> Bool {
         // While a text is edited, these shortcuts belong to the text field.
         let isEditingText = window?.firstResponder is NSText
+        if let isEnabled = isFileCommandEnabled(action) { return isEnabled && !isEditingText }
         switch action {
         case #selector(goBack): return history.canGoBack
         case #selector(goForward): return history.canGoForward

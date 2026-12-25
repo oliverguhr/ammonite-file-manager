@@ -87,3 +87,23 @@ Entries marked **Open question** deviate from the specification or need an answe
   file does not wait for a long copy.
 - **Compressing uses `/usr/bin/ditto`**, the tool that creates archives the way Finder does.
 - **Undoing a copy moves the copies to the Trash**, because they may have been changed since.
+- **There is one undo history for all windows**, because an operation often involves two of them. Text
+  fields have a separate one, so that ⌘Z in a text never moves files.
+- **Keep Both is the default in the conflict dialog**, because pressing Return by accident must not
+  replace anything.
+- **Cut files are marked only inside the app**, because the clipboard has no standard for it; pasting
+  them in Finder copies them.
+- **The progress window appears after half a second**, so that it does not flicker for quick operations.
+- **Files count in the progress with their size plus 100 kB**, because creating a file takes time even
+  when it is empty.
+- **Quitting during an operation asks first**, then cancels it and waits until nothing is left behind.
+- **F2 always renames**, independent of the setting for the Return key.
+- **Make Alias has the shortcut ⌃⌘A**, as in Finder; Compress and Rename have none in the menu, also as
+  in Finder.
+
+## Tests
+
+- **The UI tests refuse to run outside of a disk image made by `scripts/fixtures.sh`**, both in the
+  script and in the app, because they change and trash files next to the opened folder.
+- **Four instances of the app share the UI tests**, each with its own clone of the disk image, which
+  takes a third of the time.

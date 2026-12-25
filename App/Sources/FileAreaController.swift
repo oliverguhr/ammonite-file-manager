@@ -6,6 +6,8 @@ final class FileAreaController: NSViewController {
     /// Opens files and navigates into folders.
     var onOpen: (([FileEntry]) -> Void)?
     var onSort: ((SortKey, Bool) -> Void)?
+    /// Called with the new name that a person entered for an entry.
+    var onRename: ((FileEntry, String) -> Void)?
     /// Called when the entries or the selection change.
     var onChange: (() -> Void)?
 
@@ -23,9 +25,15 @@ final class FileAreaController: NSViewController {
     private var watcher: FolderWatcher?
     private var pendingSelection: [FileEntry.ID] = []
     private var typed = TypeAhead()
+    /// The field that is used for renaming. Meanwhile the view is not reloaded, which would end it.
+    private var renamingField: NameField?
+    private var hasMissedChanges = false
 
     override func loadView() {
         view = NSView()
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(clipboardChanged), name: FileClipboard.didChange, object: nil
+        )
         for (scrollView, document) in [(listScrollView, listView as NSView), (iconScrollView, iconView)] {
             scrollView.hasVerticalScroller = true
             scrollView.hasHorizontalScroller = scrollView === listScrollView
@@ -52,6 +60,7 @@ final class FileAreaController: NSViewController {
         _ path: String, options: ListingOptions, mode: ViewMode, iconSize: Double, selecting ids: [FileEntry.ID] = []
     ) {
         folder.onChange = nil
+        renamingField?.cancelRenaming()
         folder = FolderModel(path: path, options: options)
         folder.onChange = { [weak self] in self?.entriesChanged() }
         selection = SelectionModel()
@@ -74,6 +83,7 @@ final class FileAreaController: NSViewController {
     func setMode(_ newMode: ViewMode, iconSize: Double) {
         iconView.iconSize = iconSize
         guard newMode != mode else { return }
+        renamingField?.cancelRenaming()
         let hadFocus = view.window?.firstResponder === fileView
         mode = newMode
         listScrollView.isHidden = mode != .list
@@ -114,6 +124,10 @@ final class FileAreaController: NSViewController {
     }
 
     private func entriesChanged() {
+        guard renamingField == nil else {
+            hasMissedChanges = true
+            return
+        }
         selection.setOrder(orderedNodes.map(\.entry.id))
         columnsChanged()
         fileView.reloadEntries()
@@ -138,11 +152,38 @@ final class FileAreaController: NSViewController {
         "entry." + entry.path.dropFirst(folder.path == "/" ? 1 : folder.path.count + 1)
     }
 
-    func isDimmed(_ entry: FileEntry) -> Bool { entry.isHidden }
+    /// Hidden entries and entries that are marked for moving are shown dimmed.
+    func isDimmed(_ entry: FileEntry) -> Bool { entry.isHidden || FileClipboard.shared.isCut(entry.path) }
+
+    @objc private func clipboardChanged() {
+        if renamingField == nil { fileView.reloadEntries() }
+    }
+
+    // MARK: Renaming
+
+    /// Turns the name of an entry into a text field.
+    func beginRenaming(_ id: FileEntry.ID) {
+        guard renamingField == nil, let entry = folder.node(id)?.entry else { return }
+        fileView.scrollToEntry(id)
+        fileView.layoutSubtreeIfNeeded()
+        guard let field = fileView.cell(for: id)?.nameField else { return }
+        renamingField = field
+        field.beginRenaming(selectExtension: entry.isFolder) { [weak self] name, endedByKeyboard in
+            guard let self else { return }
+            renamingField = nil
+            if endedByKeyboard { view.window?.makeFirstResponder(fileView) }
+            if let name { onRename?(entry, name) }
+            if hasMissedChanges {
+                hasMissedChanges = false
+                entriesChanged()
+            }
+        }
+    }
 
     // MARK: Selection
 
     func handle(_ input: SelectionModel.Input) {
+        pendingSelection = []
         selection.handle(input)
         selectionChanged()
     }
@@ -252,10 +293,17 @@ final class FileAreaController: NSViewController {
             } else {
                 handle(.arrow(key == .rightArrow ? .next : .previous, extending: extending))
             }
+        case .carriageReturn, .enter:
+            if Preferences.returnRenames { renameSelection() } else { open() }
+        case .f2: renameSelection()
         case NSEvent.SpecialKey(rawValue: 0x1B): handle(.clear)
         default: return typeAhead(event)
         }
         return true
+    }
+
+    private func renameSelection() {
+        if selection.selected.count == 1, let id = selection.selected.first { beginRenaming(id) } else { NSSound.beep() }
     }
 
     private func typeAhead(_ event: NSEvent) -> Bool {

@@ -6,7 +6,8 @@ enum Preferences {
     /// UI tests and snapshots neither read nor change the settings of the user.
     static let defaults: UserDefaults = {
         guard LaunchOptions.current.isTesting else { return .standard }
-        let name = "\(Bundle.main.bundleIdentifier!).testing"
+        // Instances that run at the same time must not share their settings.
+        let name = "\(Bundle.main.bundleIdentifier!).testing-\(LaunchOptions.current.uiTestPart.index)"
         UserDefaults.standard.removePersistentDomain(forName: name)
         return UserDefaults(suiteName: name)!
     }()
@@ -23,6 +24,12 @@ enum Preferences {
     static var showHidden: Bool {
         get { defaults.bool(forKey: "showHidden") }
         set { set(newValue, "showHidden") }
+    }
+
+    /// Whether Return renames, as in Finder, or opens the selection. F2 always renames.
+    static var returnRenames: Bool {
+        get { defaults.object(forKey: "returnRenames") as? Bool ?? true }
+        set { set(newValue, "returnRenames") }
     }
 
     private static func set(_ value: Any, _ key: String) {

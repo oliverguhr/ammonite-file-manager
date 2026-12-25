@@ -12,6 +12,8 @@ public struct FileEntry: Equatable, Sendable, Identifiable {
     public let isPackage: Bool
     public let isHidden: Bool
     public let isSymbolicLink: Bool
+    /// A file made by Finder that leads to another item, or a symbolic link.
+    public let isAlias: Bool
     /// The size of a file in bytes; `nil` for folders and packages.
     public let size: Int64?
     public let modified: Date?
@@ -23,7 +25,7 @@ public struct FileEntry: Equatable, Sendable, Identifiable {
 
     public init(
         path: String, isDirectory: Bool = false, isPackage: Bool = false, isHidden: Bool = false,
-        isSymbolicLink: Bool = false, size: Int64? = nil, modified: Date? = nil
+        isSymbolicLink: Bool = false, isAlias: Bool = false, size: Int64? = nil, modified: Date? = nil
     ) {
         self.path = path
         self.name = (path as NSString).lastPathComponent
@@ -31,6 +33,7 @@ public struct FileEntry: Equatable, Sendable, Identifiable {
         self.isPackage = isPackage
         self.isHidden = isHidden
         self.isSymbolicLink = isSymbolicLink
+        self.isAlias = isAlias
         self.size = size
         self.modified = modified
     }
@@ -39,7 +42,7 @@ public struct FileEntry: Equatable, Sendable, Identifiable {
     public var kind: String {
         let fileExtension = (name as NSString).pathExtension.lowercased()
         // Without an extension the kind depends on the contents, so it cannot be shared.
-        let key = isFolder ? "/" : isSymbolicLink ? "@" : fileExtension.isEmpty ? nil : fileExtension
+        let key = isFolder ? "/" : isAlias ? "@" : fileExtension.isEmpty ? nil : fileExtension
         if let key, let known = Self.kinds.withLock({ $0[key] }) { return known }
         let values = try? url.resourceValues(forKeys: [.localizedTypeDescriptionKey])
         guard let kind = values?.localizedTypeDescription else { return "" }

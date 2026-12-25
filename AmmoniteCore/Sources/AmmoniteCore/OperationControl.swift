@@ -4,12 +4,20 @@ import Synchronization
 public struct OperationProgress: Sendable {
     public internal(set) var totalBytes: Int64 = 0
     public internal(set) var completedBytes: Int64 = 0
+    public internal(set) var totalItems = 0
+    public internal(set) var completedItems = 0
     public internal(set) var currentName = ""
     var started: ContinuousClock.Instant?
 
+    /// Whether the operation still waits for others.
+    public var isWaiting: Bool { started == nil }
+
     /// `nil` while the amount of work is unknown.
     public var fraction: Double? {
-        totalBytes > 0 ? min(Double(completedBytes) / Double(totalBytes), 1) : nil
+        guard totalItems > 0 else { return nil }
+        // Creating a small file takes about as long as writing this many bytes.
+        func work(_ bytes: Int64, _ items: Int) -> Double { Double(bytes) + 100_000 * Double(items) }
+        return min(work(completedBytes, completedItems) / work(totalBytes, totalItems), 1)
     }
 
     /// An estimate from the average speed so far, or `nil` while it would be a guess.

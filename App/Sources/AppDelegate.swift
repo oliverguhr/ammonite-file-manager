@@ -26,6 +26,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
+    /// Quitting in the middle of a copy would leave its temporary files behind.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard OperationCenter.shared.isBusy else { return .terminateNow }
+        let alert = NSAlert()
+        alert.messageText = L("File operations are still running")
+        alert.informativeText = L("Quitting cancels them. Items that are already finished stay where they are.")
+        alert.addButton(withTitle: L("Continue Operations"))
+        alert.addButton(withTitle: L("Cancel Operations and Quit"))
+        guard alert.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
+        Task {
+            await OperationCenter.shared.cancelAll()
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
+
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
 
     /// macOS moves shortcuts such as Command-[ to keys that exist on the keyboard. The UI tests need the

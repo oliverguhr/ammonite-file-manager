@@ -278,7 +278,7 @@ private final class IconCell: NSView, FileCell {
 
     func show(_ entry: FileEntry, size: CGFloat, identifier: String) {
         iconSize = size
-        nameField.stringValue = entry.name
+        nameField.show(entry.name)
         toolTip = entry.name
         setAccessibilityLabel(entry.name)
         setAccessibilityIdentifier(identifier)

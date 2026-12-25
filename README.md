@@ -15,12 +15,13 @@ Version 0.1.0 is in development and not usable yet.
 | 1. Scaffold | done |
 | 2. Browsing | done |
 | 3. Selection and icon view | done |
-| 4. File operations | open |
+| 4. File operations | done |
 | 5. Integration | open |
 | 6. Polish | open |
 
 What works today: browsing folders as a list or as icons, the editable path bar, identical selection
-in both views, sorting, filtering, hidden files and automatic refresh. Files cannot be changed yet.
+in both views, sorting, filtering, hidden files, automatic refresh, and all file operations with
+progress, conflict dialog and undo. Files cannot be changed yet.
 [docs/PLAN.md](docs/PLAN.md) lists every step, [docs/TESTING.md](docs/TESTING.md) what has been
 verified and what has not.
 
@@ -40,6 +41,14 @@ verified and what has not.
 | ⌘+ / ⌘- | Larger / smaller icons |
 | ⌘F | Filter the current folder; Escape removes the filter |
 | ⇧⌘. | Show or hide hidden files |
+| Return or F2 | Rename |
+| ⇧⌘N | New folder |
+| ⌘C / ⌘X / ⌘V | Copy, mark for moving, paste |
+| ⌥⌘V | Move the copied items here |
+| ⌘D | Duplicate |
+| ⌃⌘A | Make alias |
+| ⌘⌫ | Move to Trash |
+| ⌘Z / ⇧⌘Z | Undo / redo |
 | Arrow keys, with ⇧ to extend | Move the selection |
 | ⌘A / Escape | Select everything / nothing |
 | Letters and digits | Jump to the first matching entry |

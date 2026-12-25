@@ -231,7 +231,7 @@ private final class NameCell: NSTableCellView, FileCell {
     required init?(coder: NSCoder) { fatalError("Not used") }
 
     func show(_ entry: FileEntry, identifier: String) {
-        nameField.stringValue = entry.name
+        nameField.show(entry.name)
         nameField.toolTip = entry.name
         setAccessibilityIdentifier(identifier)
         IconProvider.setIcon(of: entry, on: iconView, size: 16)

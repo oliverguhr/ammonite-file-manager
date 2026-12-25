@@ -14,6 +14,9 @@ Work towards 0.1.0.
   completes with Tab and accepts pasted paths
 - List view with folders that expand in place, sorting that is remembered per folder, optional
   columns and hidden files
+- Copy, move, duplicate, rename, new folder, alias, compress and move to Trash, with undo and redo
+- Progress with remaining time and cancel, a dialog for name conflicts and a report of errors
+- Clipboard that works together with Finder, with cut and paste for moving
 - Icon view with thumbnails and adjustable icon size
 - Selection with mouse, keyboard and rectangle that behaves identically in both views
 - Type-ahead and a filter for the current folder

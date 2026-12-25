@@ -13,7 +13,8 @@ public enum DirectoryError: Error, Equatable, Sendable {
 
 public enum DirectoryReader {
     private static let keys: Set<URLResourceKey> = [
-        .isDirectoryKey, .isPackageKey, .isHiddenKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey,
+        .isDirectoryKey, .isPackageKey, .isHiddenKey, .isSymbolicLinkKey, .isAliasFileKey, .fileSizeKey,
+        .contentModificationDateKey,
     ]
 
     /// Reads all entries of a folder, including hidden ones, in no particular order.
@@ -62,6 +63,7 @@ public enum DirectoryReader {
             isPackage: values?.isPackage ?? false,
             isHidden: values?.isHidden ?? false,
             isSymbolicLink: values?.isSymbolicLink ?? false,
+            isAlias: values?.isAliasFile ?? false,
             size: isDirectory ? nil : values?.fileSize.map(Int64.init),
             modified: values?.contentModificationDate
         )

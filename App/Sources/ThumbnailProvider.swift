@@ -8,7 +8,7 @@ enum ThumbnailProvider {
 
     /// Replaces the icon in the view as soon as a thumbnail is available.
     static func load(_ entry: FileEntry, size: CGFloat, into view: NSImageView) -> Task<Void, Never>? {
-        guard !entry.isDirectory, !entry.isSymbolicLink else { return nil }
+        guard !entry.isDirectory, !entry.isAlias else { return nil }
         // A changed file needs a new thumbnail.
         let key = "\(entry.path)|\(size)|\(entry.modified?.timeIntervalSince1970 ?? 0)" as NSString
         if let known = cache.object(forKey: key) {

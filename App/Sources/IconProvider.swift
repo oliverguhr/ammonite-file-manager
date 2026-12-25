@@ -11,7 +11,7 @@ enum IconProvider {
         view.identifier = .init(entry.path)
         let fileExtension = (entry.name as NSString).pathExtension.lowercased()
         // Files with an extension share the icon of their type; everything else can look different.
-        let isIndividual = entry.isDirectory || entry.isSymbolicLink || fileExtension.isEmpty
+        let isIndividual = entry.isDirectory || entry.isAlias || fileExtension.isEmpty
         let key = (isIndividual ? entry.path : "." + fileExtension) as NSString
         if let known = cache.object(forKey: key) {
             view.image = resized(known, size)

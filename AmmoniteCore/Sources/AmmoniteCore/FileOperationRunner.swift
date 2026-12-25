@@ -203,18 +203,20 @@ final class FileOperationRunner {
 
     /// Adds up the sizes in advance, so that the progress is meaningful.
     private func measure(_ paths: [String]) {
-        var total: Int64 = 0
+        var (total, items): (Int64, Int) = (0, 0)
         for path in paths {
             total += Self.size(path)
+            items += Self.isFolder(path) ? 0 : 1
             guard Self.isFolder(path), let files = FileManager.default.enumerator(atPath: path) else { continue }
             while files.nextObject() != nil {
                 if control.isCancelled { return }
+                if files.fileAttributes?[.type] as? FileAttributeType != .typeDirectory { items += 1 }
                 if files.fileAttributes?[.type] as? FileAttributeType == .typeRegular {
                     total += files.fileAttributes?[.size] as? Int64 ?? 0
                 }
             }
         }
-        control.update { $0.totalBytes = total }
+        control.update { ($0.totalBytes, $0.totalItems) = (total, items) }
     }
 
     // MARK: Other operations
@@ -372,7 +374,10 @@ private final class CopyContext {
 
     func finishFile(size: Int64) {
         finishedBytes += size
-        control.update { $0.completedBytes = finishedBytes }
+        control.update {
+            $0.completedBytes = finishedBytes
+            $0.completedItems += 1
+        }
     }
 
     func handle(what: Int32, stage: Int32, state: copyfile_state_t?, source: String?, destination: String?) -> Int32 {
@@ -396,7 +401,7 @@ private final class CopyContext {
             control.update { $0.completedBytes = finishedBytes + copied }
         } else if what == COPYFILE_RECURSE_FILE, stage == COPYFILE_FINISH, let source {
             var info = stat()
-            if lstat(source, &info) == 0, info.st_mode & S_IFMT == S_IFREG { finishFile(size: info.st_size) }
+            finishFile(size: lstat(source, &info) == 0 && info.st_mode & S_IFMT == S_IFREG ? info.st_size : 0)
         }
         return COPYFILE_CONTINUE
     }

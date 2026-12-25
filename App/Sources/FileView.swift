@@ -24,7 +24,10 @@ protocol FileCell: NSView {
 
 /// The name of an entry, which turns into a text field for renaming.
 final class NameField: NSTextField, NSTextFieldDelegate {
-    private var completion: ((String?) -> Void)?
+    /// Receives the new name, or `nil` when it stays the same.
+    typealias Completion = (_ name: String?, _ endedByKeyboard: Bool) -> Void
+
+    private var completion: Completion?
     private var originalName = ""
 
     static func make() -> NameField {
@@ -36,41 +39,55 @@ final class NameField: NSTextField, NSTextFieldDelegate {
 
     var isRenaming: Bool { completion != nil }
 
-    /// Starts editing with the name selected up to its extension. The completion receives `nil` when
-    /// the person cancels.
-    func beginRenaming(selectExtension: Bool, completion: @escaping (String?) -> Void) {
+    /// Shows a name, also when the field is reused for a different entry while it is edited.
+    func show(_ name: String) {
+        cancelRenaming()
+        stringValue = name
+    }
+
+    /// Starts editing with the name selected up to its extension.
+    func beginRenaming(selectExtension: Bool, completion: @escaping Completion) {
         originalName = stringValue
         self.completion = completion
         isEditable = true
-        isBezeled = true
-        bezelStyle = .squareBezel
         drawsBackground = true
         backgroundColor = .textBackgroundColor
         textColor = .textColor
+        focusRingType = .exterior
         setAccessibilityIdentifier("rename")
+        setAccessibilityLabel(L("Name"))
+        superview?.needsLayout = true
         window?.makeFirstResponder(self)
         let base = selectExtension ? originalName : (originalName as NSString).deletingPathExtension
         currentEditor()?.selectedRange = NSRange(location: 0, length: (base as NSString).length)
     }
 
-    private func finish(_ name: String?) {
+    func cancelRenaming() { finish(nil, byKeyboard: false) }
+
+    private func finish(_ name: String?, byKeyboard: Bool) {
         guard let completion else { return }
         self.completion = nil
+        abortEditing()
         isEditable = false
-        isBezeled = false
         drawsBackground = false
+        textColor = .labelColor
         setAccessibilityIdentifier(nil)
         stringValue = originalName
-        completion(name)
+        superview?.needsLayout = true
+        completion(name == originalName ? nil : name, byKeyboard)
     }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-        guard selector == #selector(cancelOperation(_:)) else { return false }
-        finish(nil)
+        switch selector {
+        case #selector(cancelOperation(_:)): finish(nil, byKeyboard: true)
+        case #selector(insertNewline(_:)): finish(textView.string, byKeyboard: true)
+        default: return false
+        }
         return true
     }
 
+    /// Clicking elsewhere accepts the name, as in Finder.
     func controlTextDidEndEditing(_ notification: Notification) {
-        finish(stringValue == originalName ? nil : stringValue)
+        finish(stringValue, byKeyboard: false)
     }
 }

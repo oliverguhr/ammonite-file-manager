@@ -253,7 +253,8 @@ final class OperationSandbox {
         let file = folder.file("a.txt", "A")
         box.run(.makeAlias([file], suffix: "alias"))
         let alias = URL(filePath: box.path("a alias.txt"))
-        #expect(try alias.resourceValues(forKeys: [.isAliasFileKey]).isAliasFile == true)
+        #expect(DirectoryReader.entry(alias.path)?.isAlias == true)
+        #expect(DirectoryReader.entry(alias.path)?.kind != DirectoryReader.entry(file)?.kind)
         #expect(try URL(resolvingAliasFileAt: alias).lastPathComponent == "a.txt")
     }
 
@@ -317,9 +318,10 @@ final class OperationSandbox {
         let start = ContinuousClock.now
         #expect(progress.fraction == nil)
         progress.started = start
-        progress.totalBytes = 100
-        progress.completedBytes = 25
-        #expect(progress.fraction == 0.25)
+        progress.totalBytes = 300_000
+        progress.totalItems = 1
+        progress.completedBytes = 100_000
+        #expect(progress.fraction == 0.25, "a file counts like 100 kB in addition to its size")
         #expect(progress.remaining(at: start + .milliseconds(500)) == nil, "too early for an estimate")
         #expect(progress.remaining(at: start + .seconds(10)) == .seconds(30))
     }

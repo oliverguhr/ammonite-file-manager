@@ -8,6 +8,9 @@ struct LaunchOptions {
     private(set) var uiTestOutput: String?
     /// `--ui-test-filter <text>`: runs only the tests whose name contains the text.
     private(set) var uiTestFilter = ""
+    /// `--ui-test-part <index>/<count>`: runs only every count-th test, so that several instances of the
+    /// app can share the work.
+    private(set) var uiTestPart = (index: 0, count: 1)
 
     var isTesting: Bool { uiTestOutput != nil }
 
@@ -24,5 +27,7 @@ struct LaunchOptions {
         folder = path(after: "--open")
         uiTestOutput = path(after: "--ui-test")
         uiTestFilter = value(after: "--ui-test-filter") ?? ""
+        let part = (value(after: "--ui-test-part") ?? "").split(separator: "/").compactMap { Int($0) }
+        if part.count == 2, part[1] > 0 { uiTestPart = (part[0], part[1]) }
     }
 }

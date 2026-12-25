@@ -40,6 +40,9 @@ scripts/          Build, fixtures, UI tests, smoke test
 - `ListView` is an `NSOutlineView`, `IconView` an `NSCollectionView` with a layout that computes every
   position, so that it does not slow down with the number of entries.
 - `IconProvider` and `ThumbnailProvider` load images off the main thread and cache them.
+- `OperationCenter` runs the file operations of all windows and owns the undo history. It shows
+  `ProgressPanel`, the conflict dialog and the error report. `BrowserWindowController` starts operations
+  in `FileCommands.swift`; `FileClipboard` exchanges files with other apps.
 - `SidebarViewController` and `PathBar` report navigation requests through closures.
 - `Preferences` contains the settings of the whole app. UI tests use a separate, empty set.
 - `MainMenu` builds the menu bar. Commands travel along the responder chain.
