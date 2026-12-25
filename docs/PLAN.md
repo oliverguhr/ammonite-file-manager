@@ -24,7 +24,7 @@ when the build and the tests pass. `[x]` is done, `[ ]` is open.
 
 ## Milestone 3: Selection and icon view
 
-- [ ] 3.1 Core: `SelectionModel` and the shared selection test table
+- [x] 3.1 Core: `SelectionModel` and the shared selection test table
 - [ ] 3.2 App: mouse and keyboard input of the list view through `SelectionModel`
 - [ ] 3.3 App: icon view with thumbnails on the same input code
 - [ ] 3.4 Type-ahead and filter
