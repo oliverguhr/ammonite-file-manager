@@ -80,7 +80,7 @@ Selection is determined by a single, view-independent `SelectionModel` in `Ammon
 | Click on empty space, Escape | Clears the selection. |
 | Dragging a rectangle | Selects all entries it touches, with ⌘ in addition to the existing selection. |
 
-A ⇧-click without an existing anchor behaves like a plain click. This table is covered completely by unit tests that use the same test cases for both views.
+A ⇧-click without an existing anchor behaves like a plain click. A click on an entry in a background window brings the window to the front and also selects the entry. This table is covered completely by unit tests that use the same test cases for both views.
 
 ### 4.5 File operations
 
@@ -97,7 +97,7 @@ A ⇧-click without an existing anchor behaves like a plain click. This table is
 
 - Space opens Quick Look (QLPreviewPanel) for the selection, and the arrow keys step through it.
 - Drag and drop works within the app and with all other apps in both directions. ⌥ copies, ⌘ moves, dropping onto folders and sidebar entries is supported, and folders spring open on hover.
-- The context menu contains Open, Open With (including changing the default app), Get Info, Rename, Duplicate, Compress, Copy Path, Open in Terminal, Show in Finder, Share and Move to Trash.
+- The context menu contains Open, Open With (including changing the default app), Get Info, Rename, Duplicate, Compress, Cut, Copy, Copy Path, Open in Terminal, Show in Finder, Share and Move to Trash.
 - "Get Info" shows kind, size (computed asynchronously for folders), dates, permissions and path in a separate window.
 - The app supports light and dark mode, the system accent color, VoiceOver labels and complete operation through the menu bar.
 
