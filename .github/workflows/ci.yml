@@ -9,7 +9,7 @@ jobs:
     # The Xcode 27 image runs on macOS 27, the deployment target.
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the app
         run: scripts/build.sh
       - name: Check the translation

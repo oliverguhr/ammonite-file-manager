@@ -17,6 +17,8 @@ Entries marked **Open question** deviate from the specification or need an answe
 
 - **The bundle identifier `io.github.ammonite-app.Ammonite` does not name the repository owner**, so that it
   can stay the same if the project moves to another account.
+- **The git repository uses SHA-256**, the format chosen when it was created on GitHub. The CI workflow needs
+  `actions/checkout` 6.0.3 or newer for it.
 - **Swift package with a bundle script instead of XcodeGen**, because XcodeGen needs Xcode and is
   not installed; `scripts/build.sh` builds the executable and assembles the signed app bundle.
 - **Deployment target macOS 27.0**, the version of the development machine; GitHub offers a hosted
