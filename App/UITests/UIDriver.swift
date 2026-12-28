@@ -1,4 +1,5 @@
 #if DEBUG
+import AmmoniteCore
 import AppKit
 import ScreenCaptureKit
 
@@ -36,6 +37,9 @@ final class UIDriver {
         // Tabs in the background are not visible.
         for browser in delegate.windowControllers { browser.window?.close() }
         for window in NSApp.windows where window.isVisible && !(window is NSPanel) { window.close() }
+        // Earlier tests may have changed how the tree is shown.
+        Preferences.standardView = ViewSettings()
+        Preferences.viewSettings[tree] = Preferences.standardView
         delegate.openWindow(at: tree)
         try await wait("the window is key") { self.window.isKeyWindow }
         (NSApp as? TestApplication)?.markKeyWindow()

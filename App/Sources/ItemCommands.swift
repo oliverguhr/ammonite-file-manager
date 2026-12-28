@@ -228,6 +228,7 @@ extension FileAreaController {
         menu.add(L("Compress"), #selector(Browser.compressSelection))
         menu.add(L("Quick Look"), #selector(Browser.toggleQuickLook))
         menu.addItem(.separator())
+        menu.add(L("Cut"), #selector(Browser.cut(_:)))
         menu.add(L("Copy"), #selector(Browser.copy(_:)))
         menu.add(L("Copy Path"), #selector(Browser.copyPath))
         menu.add(L("Share…"), #selector(Browser.shareSelection))

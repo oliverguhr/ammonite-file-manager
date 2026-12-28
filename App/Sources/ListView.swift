@@ -69,6 +69,12 @@ final class ListView: NSOutlineView, FileView {
 
     // MARK: Input
 
+    /// The list takes the clicks on icons and rows, because these ignore the click that activates a window.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let hit = super.hitTest(point)
+        return hit is NSImageView || hit is NSTableRowView ? self : hit
+    }
+
     override func mouseDown(with event: NSEvent) { area.mouseDown(with: event, in: self) }
 
     override func menu(for event: NSEvent) -> NSMenu? { area.contextMenu(for: event, in: self) }

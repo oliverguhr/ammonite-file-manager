@@ -16,13 +16,14 @@ Work towards 0.1.0.
   columns and hidden files
 - Quick Look for the selection
 - Drag and drop with other apps, including promised files, and folders that spring open
-- Context menu with Open With, changing the default app, Get Info, Share and more
+- Context menu with Open With, changing the default app, Cut, Copy, Get Info, Share and more
 - Tabs, favorites, volumes with eject button, info window and settings
 - Copy, move, duplicate, rename, new folder, alias, compress and move to Trash, with undo and redo
 - Progress with remaining time and cancel, a dialog for name conflicts and a report of errors
 - Clipboard that works together with Finder, with cut and paste for moving
 - Icon view with thumbnails and adjustable icon size
-- Selection with mouse, keyboard and rectangle that behaves identically in both views
+- Selection with mouse, keyboard and rectangle that behaves identically in both views, also with the
+  click that brings a window to the front
 - Type-ahead and a filter for the current folder
 - Navigation history, automatic refresh when a folder changes on disk
 - Messages for empty, missing and protected folders

@@ -69,6 +69,25 @@ extension UITestRunner {
                 ui.browser.area.fileView.draggingExited(info)
                 try ui.expect(ui.find("drop-highlight") == nil, "nothing is highlighted")
             },
+            Test(name: "A click in a background window selects") { ui in
+                for view in ["1", "2"] {
+                    try await ui.key(view, .command)
+                    _ = try await ui.element("entry.notes.md")
+                    let area = ui.browser.area.fileView
+                    // Without the edges, where the window and the sidebar are resized.
+                    let frame = area.frame(of: ui.tree + "/notes.md")!.intersection(area.visibleRect.insetBy(dx: 8, dy: 0))
+                    for x in stride(from: frame.minX + 1, to: frame.maxX, by: 4) {
+                        for y in stride(from: frame.minY + 1, to: frame.maxY, by: 4) {
+                            let hit = ui.window.contentView!.superview!.hitTest(area.convert(NSPoint(x: x, y: y), to: nil))
+                            try ui.expect(
+                                hit?.acceptsFirstMouse(for: nil) == true,
+                                "view \(view): \(hit.map { "\(type(of: $0))" } ?? "nothing") ignores a click at \(x), \(y)"
+                            )
+                        }
+                    }
+                }
+                try await ui.key("1", .command)
+            },
             Test(name: "Context menu acts on the clicked entry") { ui in
                 for view in ["1", "2"] {
                     try await ui.key(view, .command)
@@ -77,11 +96,14 @@ extension UITestRunner {
                     var titles = try await ui.contextMenu(on: "entry.notes.md").items.map(\.title)
                     try ui.expectEqual(ui.selectedNames, ["notes.md", "readme.txt"], "a selected entry keeps the selection")
                     for title in [
-                        "Open", "Open With", "Get Info", "Rename", "Duplicate", "Compress", "Copy Path", "Open in Terminal",
+                        "Open", "Open With", "Get Info", "Rename", "Duplicate", "Compress", "Cut", "Copy", "Copy Path", "Open in Terminal",
                         "Show in Finder", "Share…", "Move to Trash",
                     ] { try ui.expect(titles.contains(title), "\(title) is missing") }
                     let menu = try await ui.contextMenu(on: "entry.data.json")
                     try ui.expectEqual(ui.selectedNames, ["data.json"], "another entry is selected first")
+                    menu.performActionForItem(at: menu.indexOfItem(withTitle: "Cut"))
+                    try ui.expect(FileClipboard.shared.isCut(ui.tree + "/data.json"), "the file is marked for moving")
+                    try ui.expect(try await ui.element("entry.data.json").alphaValue == 0.5, "the cut file is dimmed")
                     menu.performActionForItem(at: menu.indexOfItem(withTitle: "Copy Path"))
                     try ui.expectEqual(FileClipboard.shared.pasteboard.string(forType: .string), ui.tree + "/data.json")
                     let area = ui.browser.area.fileView

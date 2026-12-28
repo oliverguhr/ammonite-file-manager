@@ -301,6 +301,14 @@ private final class IconCell: NSView, FileCell {
 
     override var isFlipped: Bool { true }
 
+    /// Clicks go to the cell instead of its parts, because an image ignores the click that activates a window.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard let hit = super.hitTest(point) else { return nil }
+        return nameField.isRenaming && hit.isDescendant(of: nameField) ? hit : self
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
     func show(_ entry: FileEntry, size: CGFloat, identifier: String) {
         iconSize = size
         nameField.show(entry.name)

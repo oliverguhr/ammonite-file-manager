@@ -160,6 +160,18 @@ Manual checklist:
 4. Set the system language to German and look through the menus.
 5. Scroll a folder with many thousands of files with the trackpad.
 
+## After milestone 6
+
+- **Cut in the context menu:** the UI test `Context menu acts on the clicked entry` cuts a file in both
+  views and checks that it is marked for moving and dimmed.
+- **First click in a background window:** the icon view ignored it, and so did icons and free areas in the
+  list. The UI test `A click in a background window selects` checks the whole area of an entry.
+- **Every UI test starts with the default view settings,** because `Settings take effect` failed after a
+  test that had changed the icon size of the same folder.
+- **Runs:** 69 unit tests passed. The UI tests ran twice: 46 passed, and 45 of 46 in the other run, where
+  opening 50,000 files as icons took 5.0 s once. Four more runs of that test took 0.8 s, the same as
+  without these changes.
+
 ## Acceptance criteria
 
 The criteria from section 9 of the [specification](../SPEC.md), checked with the final build.
