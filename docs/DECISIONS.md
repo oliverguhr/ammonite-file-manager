@@ -12,12 +12,11 @@ Entries marked **Open question** deviate from the specification or need an answe
   They cannot cover anything that involves another process, such as dragging to Finder; those cases
   are listed as manual checks in [TESTING.md](TESTING.md). Question: should the tests be ported to
   XCUITest once Xcode is available?
-- **Bundle identifier.** No git remote is configured, so the identifier is
-  `io.github.ammonite-app.Ammonite`, as section 7.5 prescribes for this case. It is defined in
-  `App/Info.plist` only. Question: which GitHub account will own the repository?
 
 ## Project setup
 
+- **The bundle identifier `io.github.ammonite-app.Ammonite` does not name the repository owner**, so that it
+  can stay the same if the project moves to another account.
 - **Swift package with a bundle script instead of XcodeGen**, because XcodeGen needs Xcode and is
   not installed; `scripts/build.sh` builds the executable and assembles the signed app bundle.
 - **Deployment target macOS 27.0**, the version of the development machine; GitHub offers a hosted

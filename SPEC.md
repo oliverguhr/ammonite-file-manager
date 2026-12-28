@@ -194,7 +194,7 @@ The README is kept current with every milestone and contains:
 
 - No absolute paths, user names, host names or other details of the development machine appear in code, tests, documentation or fixtures.
 - No secrets, signing identities, provisioning profiles or team identifiers are committed. Signing settings are ad hoc and work on any machine.
-- The bundle identifier is defined in exactly one place. Use `io.github.<owner>.Ammonite`, with the owner taken from the git remote; if no remote is configured yet, use `io.github.ammonite-app.Ammonite` and note it as an open question in `docs/DECISIONS.md`.
+- The bundle identifier is defined in exactly one place. It is `io.github.ammonite-app.Ammonite`, deliberately without the name of the repository owner, and does not change after the first release, because macOS ties settings and permissions to it.
 - Commits are small, self-contained and have descriptive messages, so that the history is readable for outsiders.
 - Versioning follows Semantic Versioning and starts at 0.1.0. The version is defined in one place and reflected in `CHANGELOG.md`.
 
