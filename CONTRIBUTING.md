@@ -16,6 +16,7 @@ scripts/ui-test.sh "Copying 10 GB"        # writes 20 GB to the disk, therefore 
 scripts/snapshot.sh en                    # draws all important states, also with "de"
 scripts/check-localization.sh             # finds missing German translations
 scripts/smoke-test.sh                     # launches the built app for ten seconds
+swift scripts/draw-icon.swift             # draws the app icon again after changing the script
 ```
 
 The UI tests open windows of the app on your screen. They work on a temporary disk image and never

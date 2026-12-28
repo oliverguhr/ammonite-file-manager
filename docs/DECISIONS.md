@@ -136,6 +136,13 @@ Entries marked **Open question** deviate from the specification or need an answe
 - **The back, forward and view buttons in the toolbar have labels but no accessibility identifiers**,
   because macOS creates them and offers no way to set one.
 - **German uses the informal address (du)**, as macOS does.
+- **`scripts/draw-icon.swift` draws the icon, and the result is in the repository**, because the shell is a
+  spiral that code describes exactly, and building the app must not depend on drawing it.
+- **The app drew the screenshots in the README itself**, with the same code as `scripts/snapshot.sh` and a
+  demo volume with made-up files. The sidebar is therefore plain instead of translucent, and the window
+  corners and the shadow were added afterwards.
+- **The icon is a plain `.icns` file without a dark or tinted variant**, because the tool for the layered
+  format only ships with Xcode.
 
 ## Tests
 

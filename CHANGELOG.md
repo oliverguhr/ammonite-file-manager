@@ -31,3 +31,4 @@ Work towards 0.1.0.
 - Complete German localization
 - Labels for VoiceOver on every control and file, keyboard control of the sidebar
 - Command to cancel all running file operations
+- App icon

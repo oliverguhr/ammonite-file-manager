@@ -168,7 +168,15 @@ Manual checklist:
   list. The UI test `A click in a background window selects` checks the whole area of an entry.
 - **Every UI test starts with the default view settings,** because `Settings take effect` failed after a
   test that had changed the icon size of the same folder.
-- **Runs:** 69 unit tests passed. The UI tests ran twice: 46 passed, and 45 of 46 in the other run, where
+- **App icon:** reviewed as macOS renders it for the built app, from 380 down to 16 points on light and
+  dark. Images of its own for 16 and 32 pixels ended up on a gray tile, so macOS scales these sizes.
+  How the icon looks in the Dock and in the About window still needs a look by a person.
+- **Keyboard tests while the Mac is in use:** up to seven UI tests failed, not always the same ones, when
+  other windows competed for the focus. The app was active without a key window, and key events were lost.
+  `TestApplication` now passes them on in this case too. After that, one complete run passed all 46 tests,
+  and in the other only the drawing time for 50,000 files was too long (33 ms instead of 16 ms) while
+  other programs kept the machine busy. On its own that test passed three times.
+- **Runs of the first three changes:** 69 unit tests passed. The UI tests ran twice: 46 passed, and 45 of 46 in the other run, where
   opening 50,000 files as icons took 5.0 s once. Four more runs of that test took 0.8 s, the same as
   without these changes.
 
@@ -189,7 +197,6 @@ The criteria from section 9 of the [specification](../SPEC.md), checked with the
 
 ## Open items that need a person
 
-- **Screenshots for the README.** The README contains a marked placeholder.
 - **Everything that involves other apps:** dragging to and from Finder, promised files, the clipboard
   together with Finder, Open With, changing the default app, Share, Show in Finder and Open in Terminal.
 - **The first run of the CI workflow** after the repository has been published.

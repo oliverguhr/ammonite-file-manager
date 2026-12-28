@@ -14,6 +14,7 @@ scripts/ui-test.sh [name filter]          # UI tests, screenshots in build/scree
 scripts/snapshot.sh [en|de]               # draw predefined states into build/snapshots/
 scripts/check-localization.sh             # find missing German translations
 scripts/smoke-test.sh                     # launch the built app for ten seconds
+swift scripts/draw-icon.swift             # draw the app icon again after changing the script
 ```
 
 Xcode is not required. The UI tests are not XCUITests, see docs/DECISIONS.md.

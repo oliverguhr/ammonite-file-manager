@@ -1,10 +1,13 @@
+<img src="docs/icon.png" width="128" alt="Ammonite shell on a blue folder">
+
 # Ammonite
 
 Ammonite is a single-pane file manager for macOS. It feels like a native Mac app and follows the
-interaction model of GNOME Nautilus. It exists for two reasons that Finder does not satisfy:
+interaction model of GNOME Nautilus. 
 
-1. The path of the current folder is visible at all times and can be edited directly.
-2. Selection with mouse and keyboard behaves identically in every view.
+<img src="docs/screenshot-list.png" width="830" alt="List view with an expanded folder, three selected files and the path of the folder above the list">
+
+<img src="docs/screenshot-icons.png" width="830" alt="Icon view in dark mode with thumbnails of pictures, three of them selected">
 
 ## Status
 
@@ -24,8 +27,6 @@ all everything that involves other apps, still needs a manual check: dragging to
 files, sharing, and real network volumes.
 [docs/PLAN.md](docs/PLAN.md) lists every step, [docs/TESTING.md](docs/TESTING.md) what has been
 verified and what has not.
-
-<!-- PLACEHOLDER: screenshots of the list view and the icon view go here -->
 
 ## Features
 
@@ -107,6 +108,7 @@ scripts/ui-test.sh                        # UI tests on a temporary fixture tree
 scripts/smoke-test.sh                     # launches the built app for ten seconds
 scripts/snapshot.sh                       # draws all important states into build/snapshots/
 scripts/check-localization.sh             # finds missing German translations
+swift scripts/draw-icon.swift             # draws the app icon again after changing the script
 ```
 
 The UI tests run locally before a release and are not part of CI. They run inside the debug build and are

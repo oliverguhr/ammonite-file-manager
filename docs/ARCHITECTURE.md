@@ -6,8 +6,8 @@ Ammonite consists of two Swift packages.
 AmmoniteCore/     Logic without UI dependencies, covered by unit tests
 App/Sources/      The app: views and controllers, AppKit only
 App/UITests/      UI tests, compiled into debug builds
-App/Resources/    Localized strings
-scripts/          Build, fixtures, UI tests, snapshots, smoke test, check of the translation
+App/Resources/    Localized strings and the app icon
+scripts/          Build, fixtures, UI tests, snapshots, smoke test, check of the translation, app icon
 ```
 
 `Package.swift` in the root builds the executable, `scripts/build.sh` assembles and signs the bundle.

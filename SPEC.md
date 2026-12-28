@@ -100,6 +100,7 @@ A ⇧-click without an existing anchor behaves like a plain click. A click on an
 - The context menu contains Open, Open With (including changing the default app), Get Info, Rename, Duplicate, Compress, Cut, Copy, Copy Path, Open in Terminal, Show in Finder, Share and Move to Trash.
 - "Get Info" shows kind, size (computed asynchronously for folders), dates, permissions and path in a separate window.
 - The app supports light and dark mode, the system accent color, VoiceOver labels and complete operation through the menu bar.
+- The app icon shows an ammonite shell on a folder. A script in the repository draws it, so that it can be changed without a graphics program.
 
 ### 4.7 Language
 
@@ -167,6 +168,7 @@ docs/                PLAN.md, DECISIONS.md, TESTING.md, ARCHITECTURE.md
 
 The README is kept current with every milestone and contains:
 
+- The app icon as a logo
 - One paragraph on what Ammonite is and why it exists (the two core properties from section 1)
 - The current status, stated honestly (which milestones are done, what does not work yet)
 - A feature list and a table of the keyboard shortcuts
@@ -175,7 +177,7 @@ The README is kept current with every milestone and contains:
 - A note that builds are signed ad hoc, so users build from source or have to approve the app in Gatekeeper
 - Scope and non-goals, with a link to this specification
 - The license
-- A marked placeholder for screenshots, listed as an open item in `docs/TESTING.md`, because screenshots are taken by a person
+- Screenshots of the list view and the icon view that show demo files only, never the name or the files of a real user
 
 ### 7.3 License
 
